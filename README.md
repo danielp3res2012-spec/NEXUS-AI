@@ -129,3 +129,20 @@ python -m nexus_ai.inspect_data --data data/entrenamiento.txt --block-size 128
 ```
 
 El informe no garantiza que el corpus sea correcto ni que tenga calidad suficiente. Úsalo como revisión inicial; verifica manualmente las fuentes, los permisos y la separación entre entrenamiento y evaluación.
+
+
+## Ajuste supervisado con instrucciones y respuestas
+
+Después de entrenar un checkpoint base, puedes enseñarle el formato de conversación con un archivo JSONL. Cada línea debe ser un objeto con dos campos: `instruction` y `response`. Consulta el formato en [data/instrucciones.jsonl.example](data/instrucciones.jsonl.example); son solo ejemplos de formato, no un conjunto de datos suficiente para entrenar.
+
+Guarda tus datos reales en `data/instrucciones.jsonl` (ese archivo no debe subirse al repositorio público). Usa muchos ejemplos variados, correctos y autorizados, y separa los ejemplos de validación del entrenamiento en un conjunto futuro más amplio. El script reserva automáticamente el último 10 % de las filas para validación.
+
+Primero entrena el modelo base con un contexto suficientemente amplio, por ejemplo `--block-size 512`. El ajuste supervisado no puede cambiar el tamaño de contexto del checkpoint inicial. Cada ejemplo debe caber dentro de ese límite en bytes UTF-8.
+
+Con un checkpoint base ya entrenado:
+
+```bash
+python -m nexus_ai.finetune --data data/instrucciones.jsonl --init-from checkpoints/nexus.pt --out checkpoints/nexus-instruct.pt --steps 1000 --batch-size 8
+```
+
+El ajuste supervisado calcula la pérdida sobre la respuesta, no sobre el texto de la instrucción. El checkpoint resultante se puede abrir con `nexus_ai.chat` usando `--checkpoint checkpoints/nexus-instruct.pt`. Esto no garantiza respuestas correctas: la calidad depende del tamaño, variedad, precisión y evaluación de los datos.
