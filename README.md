@@ -88,6 +88,21 @@ GitHub Actions está configurado para ejecutar estas pruebas al subir cambios o 
 - `.github/workflows/tests.yml`: integración continua.
 - `NEXUS_AI_Colab.ipynb`: cuaderno para entrenar desde Android mediante Colab.
 
+
+## Limpiar y deduplicar un corpus
+
+Primero conserva el archivo original y crea una copia limpia:
+
+```bash
+python -m nexus_ai.prepare_data --input data/entrenamiento_original.txt --output data/entrenamiento.txt
+```
+
+La herramienta normaliza Unicode, espacios y saltos de línea, elimina párrafos repetidos y filtra líneas demasiado cortas. No verifica licencias ni detecta todos los datos personales; revisa manualmente el contenido y la procedencia antes de entrenar.
+
+## Aplicación Android
+
+La arquitectura y los requisitos para una futura app están documentados en [docs/ANDROID_APP_PLAN.md](docs/ANDROID_APP_PLAN.md). Todavía no existe APK: primero hay que entrenar y evaluar un checkpoint útil, exportarlo a un runtime móvil y probar rendimiento y compatibilidad en dispositivos reales.
+
 ## Lo que todavía falta
 
 1. Corpus amplio, legal, variado y revisado.
