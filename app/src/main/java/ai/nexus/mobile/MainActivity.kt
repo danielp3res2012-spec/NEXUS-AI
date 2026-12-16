@@ -396,6 +396,52 @@ class MainActivity : Activity() {
             } catch (_: Exception) { "No se pudo iniciar la descarga de la actualización." }
         }
         @JavascriptInterface
+        fun isAccessibilityConnected(): Boolean = NexusAccessibilityService.isConnected()
+
+        @JavascriptInterface
+        fun openAccessibilitySettings(): String {
+            return try {
+                runOnUiThread {
+                    startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                }
+                "Se abrieron los ajustes de accesibilidad. Activa NEXUS AI en Servicios instalados."
+            } catch (_: Exception) {
+                "No se pudieron abrir los ajustes de accesibilidad."
+            }
+        }
+
+        @JavascriptInterface
+        fun readVisibleScreen(): String {
+            return try {
+                runOnUiThread {
+                    val result = NexusAccessibilityService.readVisibleText()
+                    webView.evaluateJavascript(
+                        "window.nexusScreenResult(" + JSONObject.quote(result) + ");", null
+                    )
+                }
+                "Leyendo los elementos accesibles de la pantalla…"
+            } catch (_: Exception) {
+                "No se pudo analizar la pantalla."
+            }
+        }
+
+        @JavascriptInterface
+        fun clickVisibleText(label: String): String {
+            if (label.isBlank() || label.length > 120) return "Escribe un texto visible válido."
+            return try {
+                runOnUiThread {
+                    val result = NexusAccessibilityService.clickVisibleText(label)
+                    webView.evaluateJavascript(
+                        "window.nexusActionResult(" + JSONObject.quote(result) + ");", null
+                    )
+                }
+                "Buscando el elemento solicitado…"
+            } catch (_: Exception) {
+                "No se pudo enviar la acción."
+            }
+        }
+
+        @JavascriptInterface
         fun getShizukuStatus(): String {
             val result = JSONObject()
             return try {
