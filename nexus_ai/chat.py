@@ -48,7 +48,8 @@ def main():
             temperature=args.temperature, top_k=args.top_k,
         )
         answer = "".join(itos[int(i)] for i in output[0].tolist())
-        print("NEXUS:", answer[len(prompt):])
+        context_chars = min(len(ids), model.block_size)
+        print("NEXUS:", answer[context_chars:])
 
 
 if __name__ == "__main__":
