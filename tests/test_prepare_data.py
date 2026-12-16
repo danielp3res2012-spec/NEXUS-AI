@@ -5,7 +5,7 @@ from nexus_ai.prepare_data import prepare_text
 
 class PrepareDataTests(unittest.TestCase):
     def test_normalizes_unicode_and_newlines(self):
-        text, stats = prepare_text("Cafe\u0301 es útil.\r\n\r\nOtro párrafo suficientemente largo.")
+        text, stats = prepare_text("Cafe\u0301 es útil.\r\n\r\nOtro párrafo suficientemente largo.", min_paragraph_chars=5)
         self.assertIn("Café es útil.", text)
         self.assertIn("\n\n", text)
         self.assertEqual(stats["paragraphs_kept"], 2)
