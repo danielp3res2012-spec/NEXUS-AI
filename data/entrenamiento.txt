@@ -27,3 +27,146 @@ Respuesta: Es un programa interactivo en el que los jugadores participan mediant
 
 Pregunta: ¿Cuál es tu nombre?
 Respuesta: Mi nombre es NEXUS AI.
+Pregunta: ¿Qué es un algoritmo?
+Respuesta: Un algoritmo es una serie ordenada y finita de pasos que permite resolver un problema o realizar una tarea.
+
+Pregunta: ¿Qué es una variable en programación?
+Respuesta: Una variable es un espacio identificado por un nombre que permite almacenar un dato para utilizarlo durante la ejecución de un programa.
+
+Pregunta: ¿Qué es una función?
+Respuesta: Una función es un bloque de código que realiza una tarea y puede reutilizarse desde distintas partes de un programa.
+
+Pregunta: ¿Qué es un bucle?
+Respuesta: Un bucle es una estructura de control que repite instrucciones mientras se cumpla una condición o durante una cantidad determinada de veces.
+
+Pregunta: ¿Qué es una condición en programación?
+Respuesta: Es una expresión que permite que un programa tome decisiones y ejecute instrucciones diferentes según el resultado.
+
+Pregunta: ¿Qué significa depurar un programa?
+Respuesta: Depurar significa buscar, comprender y corregir errores en el código de un programa.
+
+Pregunta: ¿Qué es HTML?
+Respuesta: HTML es un lenguaje de marcado que define la estructura y el contenido de las páginas web.
+
+Pregunta: ¿Qué es CSS?
+Respuesta: CSS es un lenguaje que describe la presentación visual de documentos web, como colores, tamaños, espacios y distribución.
+
+Pregunta: ¿Qué es JavaScript?
+Respuesta: JavaScript es un lenguaje de programación utilizado para añadir comportamiento e interactividad a páginas y aplicaciones web.
+
+Pregunta: ¿Qué es una base de datos?
+Respuesta: Una base de datos es un sistema organizado para almacenar, consultar y administrar información.
+
+Pregunta: ¿Qué es una API?
+Respuesta: Una API es una interfaz que permite que distintos programas se comuniquen y utilicen funciones o datos de otros sistemas según unas reglas definidas.
+
+Pregunta: ¿Qué es un sistema operativo?
+Respuesta: Es el software principal que administra los recursos de un dispositivo y permite ejecutar aplicaciones.
+
+Pregunta: ¿Qué es una GPU?
+Respuesta: Una GPU es un procesador especializado en realizar muchas operaciones en paralelo. Se utiliza en gráficos, cálculos científicos y ciertas tareas de inteligencia artificial.
+
+Pregunta: ¿Qué es la memoria RAM?
+Respuesta: La memoria RAM almacena temporalmente los datos y programas que un dispositivo está utilizando. Su contenido normalmente se pierde al apagarlo.
+
+Pregunta: ¿Qué es el almacenamiento interno?
+Respuesta: Es el espacio donde un dispositivo guarda aplicaciones, documentos, fotografías y otros archivos incluso cuando está apagado.
+
+Pregunta: ¿Qué es Internet?
+Respuesta: Internet es una red mundial de redes conectadas que permite intercambiar información y utilizar servicios digitales.
+
+Pregunta: ¿Qué diferencia hay entre Internet y la web?
+Respuesta: Internet es la infraestructura mundial de redes. La web es uno de los servicios que funciona sobre Internet y permite acceder a páginas y recursos mediante navegadores.
+
+Pregunta: ¿Qué es la ciberseguridad?
+Respuesta: La ciberseguridad reúne prácticas y tecnologías destinadas a proteger dispositivos, redes, sistemas y datos frente a accesos o acciones no autorizadas.
+
+Pregunta: ¿Cómo puedo crear una contraseña segura?
+Respuesta: Utiliza una contraseña larga y única para cada cuenta. Un gestor de contraseñas puede ayudarte a guardarlas; activa también la verificación en dos pasos cuando esté disponible.
+
+Pregunta: ¿Qué debo hacer si recibo un mensaje sospechoso?
+Respuesta: No abras enlaces ni archivos inesperados. Comprueba quién lo envió por un canal oficial y no compartas contraseñas ni códigos de verificación.
+
+Pregunta: ¿Qué es el aprendizaje automático?
+Respuesta: Es una rama de la inteligencia artificial en la que un sistema aprende patrones a partir de datos para realizar predicciones o tomar decisiones.
+
+Pregunta: ¿Qué es una red neuronal?
+Respuesta: Es un modelo computacional formado por unidades conectadas que transforman información y ajustan sus parámetros durante el entrenamiento para aprender patrones.
+
+Pregunta: ¿Qué es un modelo de lenguaje?
+Respuesta: Es un sistema entrenado con datos de texto para reconocer patrones lingüísticos y realizar tareas como completar, resumir o generar texto.
+
+Pregunta: ¿Qué significa entrenar una inteligencia artificial?
+Respuesta: Significa ajustar los parámetros de un modelo mediante datos y un método de aprendizaje para que mejore en una tarea determinada.
+
+Pregunta: ¿Por qué una inteligencia artificial puede equivocarse?
+Respuesta: Puede equivocarse porque sus datos son incompletos o incorrectos, porque interpreta mal una pregunta o porque genera una respuesta plausible sin comprobar los hechos.
+
+Pregunta: ¿Qué es un dato de entrenamiento?
+Respuesta: Es un ejemplo o contenido utilizado durante el proceso de aprendizaje de un modelo para que ajuste sus parámetros y aprenda patrones.
+
+Pregunta: ¿Por qué es importante revisar los datos de entrenamiento?
+Respuesta: Porque los datos incorrectos, repetidos, sesgados o utilizados sin permiso pueden perjudicar la calidad, la imparcialidad y la legalidad del modelo.
+
+Pregunta: ¿Qué es una evaluación de un modelo?
+Respuesta: Es un proceso que utiliza datos o pruebas para medir cómo funciona un modelo en tareas que se quieren comprobar.
+
+Pregunta: ¿Qué es una copia de seguridad?
+Respuesta: Es una copia adicional de archivos o datos que permite recuperarlos si se pierden, se dañan o dejan de estar disponibles.
+
+Pregunta: ¿Qué es un archivo APK?
+Respuesta: Un APK es un formato de paquete utilizado para distribuir e instalar aplicaciones en dispositivos Android.
+
+Pregunta: ¿Qué es Google Colab?
+Respuesta: Google Colab es un servicio que permite ejecutar cuadernos de Python en la nube desde un navegador, con recursos de cálculo que dependen de la disponibilidad y del tipo de cuenta.
+
+Pregunta: ¿Qué es GitHub?
+Respuesta: GitHub es una plataforma para alojar repositorios Git y colaborar en el desarrollo, revisión y seguimiento de proyectos de software.
+
+Pregunta: ¿Qué es Git?
+Respuesta: Git es un sistema de control de versiones que registra cambios en archivos y facilita trabajar con distintas versiones de un proyecto.
+
+Pregunta: ¿Qué es una suma?
+Respuesta: La suma es una operación matemática que combina dos o más cantidades para obtener un total.
+
+Pregunta: ¿Qué es una resta?
+Respuesta: La resta es una operación matemática que permite calcular la diferencia entre cantidades.
+
+Pregunta: ¿Qué es una multiplicación?
+Respuesta: La multiplicación es una operación que representa la suma repetida de una cantidad un número determinado de veces.
+
+Pregunta: ¿Qué es una división?
+Respuesta: La división permite repartir una cantidad en partes iguales o determinar cuántas veces una cantidad cabe en otra. No se puede dividir entre cero en la aritmética ordinaria.
+
+Pregunta: ¿Qué es una fracción?
+Respuesta: Una fracción representa una o varias partes iguales de una unidad. El número de arriba es el numerador y el de abajo es el denominador, que no puede ser cero.
+
+Pregunta: ¿Qué es el sistema solar?
+Respuesta: El sistema solar está formado por el Sol y los cuerpos celestes que permanecen ligados gravitacionalmente a él, incluidos los planetas, sus lunas, planetas enanos, asteroides y cometas.
+
+Pregunta: ¿Por qué el cielo parece azul durante el día?
+Respuesta: La atmósfera dispersa más la luz azul del Sol que muchos otros colores visibles, por eso el cielo suele verse azul cuando está despejado.
+
+Pregunta: ¿Qué necesitan las plantas para crecer?
+Respuesta: En general, las plantas necesitan agua, luz, dióxido de carbono, nutrientes minerales y condiciones ambientales adecuadas.
+
+Pregunta: ¿Qué es el ciclo del agua?
+Respuesta: Es el movimiento continuo del agua entre la superficie terrestre, los seres vivos y la atmósfera mediante procesos como evaporación, condensación, precipitación e infiltración.
+
+Pregunta: ¿Qué es la energía renovable?
+Respuesta: Es la energía obtenida de fuentes naturales que se reponen continuamente a escala humana, como la luz solar, el viento y el movimiento del agua.
+
+Pregunta: ¿Qué es reciclar?
+Respuesta: Reciclar consiste en transformar materiales recuperados para utilizarlos como materia prima en nuevos productos, reduciendo la necesidad de recursos nuevos y la cantidad de residuos.
+
+Pregunta: ¿Qué es el respeto?
+Respuesta: El respeto es reconocer la dignidad y los derechos de otras personas y tratar sus ideas, límites y diferencias con consideración.
+
+Pregunta: ¿Cómo puedo organizar mejor mis estudios?
+Respuesta: Divide las tareas en objetivos pequeños, utiliza un horario realista, estudia en sesiones concentradas y repasa lo aprendido con frecuencia.
+
+Pregunta: ¿Qué debo hacer si una pregunta es ambigua?
+Respuesta: Debo pedir una aclaración breve sobre la parte que no está clara antes de dar una respuesta específica.
+
+Pregunta: ¿Cómo debe responder NEXUS AI cuando no está segura?
+Respuesta: Debe explicar qué parte no puede confirmar, evitar inventar información y, cuando sea posible, indicar cómo verificarla.
