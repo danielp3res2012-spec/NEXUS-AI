@@ -33,6 +33,7 @@ class MainActivity : Activity() {
 
     companion object {
         private const val SHIZUKU_REQUEST_CODE = 4107
+        private const val NOTIFICATION_REQUEST_CODE = 4108
     }
 
     private val shizukuPermissionListener = Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
@@ -97,6 +98,31 @@ class MainActivity : Activity() {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         startActivity(installIntent)
+    }
+
+    private fun startNexusBackgroundService() {
+        val intent = Intent(this, NexusBackgroundService::class.java)
+            .setAction(NexusBackgroundService.ACTION_START)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(intent)
+        else startService(intent)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == NOTIFICATION_REQUEST_CODE) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                startNexusBackgroundService()
+                if (this::webView.isInitialized) webView.evaluateJavascript(
+                    "window.nexusBackgroundResult(true, 'Servicio activo. Verás una notificación permanente.');", null
+                )
+            } else if (this::webView.isInitialized) {
+                webView.evaluateJavascript(
+                    "window.nexusBackgroundResult(false, 'No se activó: concede permiso de notificaciones para mostrar el servicio.');", null
+                )
+            }
+        }
     }
 
     private inner class AppBridge {
