@@ -36,12 +36,22 @@ Separa también un archivo de evaluación, por ejemplo `data/evaluacion.txt`, qu
 ## Entrenar
 
 ```bash
-python -m nexus_ai.train --data data/entrenamiento.txt --steps 2000 --seed 42
+python -m nexus_ai.train --data data/entrenamiento.txt --steps 2000 --seed 42 --save-interval 250
 ```
 
-Opciones principales: `--steps`, `--batch-size`, `--block-size`, `--eval-interval`, `--seed`, `--device auto|cpu|cuda` y `--out`.
+Opciones principales: `--steps`, `--batch-size`, `--block-size`, `--eval-interval`, `--save-interval`, `--seed`, `--device auto|cpu|cuda` y `--out`.
 
 El entrenamiento divide el archivo en un segmento de entrenamiento y otro de validación. Si el corpus es demasiado pequeño, la validación interna reutiliza el segmento de entrenamiento y avisa; esa métrica no sustituye una evaluación independiente.
+
+### Reanudar un entrenamiento
+
+Los checkpoints guardan el modelo, el optimizador y el estado aleatorio. Para continuar, conserva exactamente el mismo corpus y usa la misma ruta de checkpoint:
+
+```bash
+python -m nexus_ai.train --data data/entrenamiento.txt --steps 4000 --seed 42 --save-interval 250 --resume
+```
+
+En este ejemplo, si el checkpoint ya contiene 2000 pasos, el entrenamiento continúa hasta 4000. El programa rechaza reanudar si el corpus o la configuración del modelo cambian. Conserva el checkpoint fuera del almacenamiento temporal de Colab, por ejemplo en Google Drive.
 
 ## Evaluar con datos separados
 
@@ -57,7 +67,7 @@ El programa muestra pérdida y perplejidad medidas en bytes. Son métricas de pr
 python -m nexus_ai.chat --checkpoint checkpoints/nexus.pt
 ```
 
-Puedes ajustar `--max-new-tokens`, `--temperature` y `--top-k`. Escribe `salir` para terminar. El chat mantiene el prompt en la salida y utiliza el tramo final del contexto cuando este supera el límite del modelo.
+Puedes ajustar `--max-new-tokens`, `--temperature` y `--top-k`. Escribe `salir` para terminar. Los checkpoints de la primera versión, basados en caracteres, siguen siendo compatibles con el chat.
 
 ## Ejecutar pruebas
 
@@ -65,13 +75,13 @@ Puedes ajustar `--max-new-tokens`, `--temperature` y `--top-k`. Escribe `salir` 
 python -m unittest discover -s tests -v
 ```
 
-GitHub Actions está configurado para ejecutar estas pruebas al subir cambios o abrir un pull request; hay que comprobar en la pestaña Actions del repositorio que el proveedor haya ejecutado el flujo.
+GitHub Actions está configurado para ejecutar estas pruebas al subir cambios o abrir un pull request. Comprueba la pestaña Actions del repositorio para ver el resultado de cada ejecución.
 
 ## Estructura
 
 - `nexus_ai/model.py`: arquitectura Transformer decoder causal.
 - `nexus_ai/tokenizer.py`: tokenizador UTF-8 por bytes.
-- `nexus_ai/train.py`: entrenamiento y checkpoint.
+- `nexus_ai/train.py`: entrenamiento y checkpoints reanudables.
 - `nexus_ai/evaluate.py`: evaluación independiente.
 - `nexus_ai/chat.py`: generación interactiva en terminal.
 - `tests/`: pruebas automáticas.
