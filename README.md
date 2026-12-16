@@ -99,9 +99,13 @@ python -m nexus_ai.prepare_data --input data/entrenamiento_original.txt --output
 
 La herramienta normaliza Unicode, espacios y saltos de línea, elimina párrafos repetidos y filtra líneas demasiado cortas. No verifica licencias ni detecta todos los datos personales; revisa manualmente el contenido y la procedencia antes de entrenar.
 
-## Aplicación Android
+## Aplicación Android (prototipo 0.1.0)
 
-La arquitectura y los requisitos para una futura app están documentados en [docs/ANDROID_APP_PLAN.md](docs/ANDROID_APP_PLAN.md). Todavía no existe APK: primero hay que entrenar y evaluar un checkpoint útil, exportarlo a un runtime móvil y probar rendimiento y compatibilidad en dispositivos reales.
+Se añadió una app Android nativa con una interfaz WebView local y una base de conocimientos integrada desde `data/entrenamiento.txt`. Puede responder sin Internet mediante coincidencia de palabras con las preguntas guardadas; si no encuentra una coincidencia suficiente, lo indica en lugar de inventar una respuesta. **No ejecuta todavía el Transformer PyTorch ni es un modelo generativo.**
+
+El workflow [Build NEXUS AI Android APK](.github/workflows/android-apk.yml) compila un APK de depuración en GitHub Actions. Para obtenerlo: abre la pestaña **Actions**, selecciona el workflow, espera a que termine correctamente y descarga el artefacto `NEXUS-AI-Android-debug`. El archivo APK está dentro del ZIP del artefacto. Es una compilación de prueba, no una versión firmada para publicar.
+
+La integración del modelo neuronal queda pendiente: entrenar y evaluar un checkpoint, exportarlo a un runtime móvil y probar memoria, velocidad y compatibilidad en dispositivos reales. Consulta [docs/ANDROID_APP_PLAN.md](docs/ANDROID_APP_PLAN.md).
 
 ## Lo que todavía falta
 
