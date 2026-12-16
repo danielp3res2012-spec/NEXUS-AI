@@ -4,7 +4,9 @@ NEXUS AI es un proyecto educativo para construir un modelo de lenguaje pequeño 
 
 ## Estado actual
 
-**Prototipo experimental.** Incluye un Transformer decoder pequeño, entrenamiento desde texto, generación carácter por carácter y chat de terminal. No es todavía un asistente comparable con ChatGPT ni sigue instrucciones de forma fiable.
+**Prototipo experimental, todavía sin entrenamiento de calidad.** Incluye un Transformer decoder pequeño, tokenización UTF-8 por bytes, entrenamiento desde texto, evaluación y chat de terminal. No es todavía un asistente comparable con ChatGPT ni sigue instrucciones de forma fiable.
+
+El tokenizador actual reconoce cualquier texto UTF-8 mediante un vocabulario fijo de 256 bytes. Es un paso robusto para varios idiomas, pero no es tan eficiente como BPE o SentencePiece; estos son hitos posteriores. Al generar bytes al azar pueden aparecer secuencias UTF-8 no válidas.
 
 ## Requisitos
 
@@ -13,7 +15,7 @@ NEXUS AI es un proyecto educativo para construir un modelo de lenguaje pequeño 
 - Un corpus UTF-8 propio y con permiso de uso.
 - Para experimentos mayores, una GPU en la nube (por ejemplo, Google Colab).
 
-Android puede utilizarse para editar el proyecto. El entrenamiento de este modelo es más práctico en una computadora o GPU en la nube; instalar PyTorch en Termux no funciona de manera uniforme.
+Android puede utilizarse para editar el proyecto y abrir el cuaderno de Colab. El entrenamiento de este modelo es más práctico en una computadora o GPU en la nube; instalar PyTorch en Termux no funciona de manera uniforme.
 
 ## Preparación
 
@@ -29,22 +31,25 @@ En Windows: `.venv\\Scripts\\activate`.
 
 Crea `data/entrenamiento.txt` con texto UTF-8 que tengas derecho a utilizar. El archivo de ejemplo solo muestra el formato: no sirve para entrenar un modelo útil. No incluyas contraseñas, datos privados ni conversaciones de otras personas sin permiso.
 
+Separa también un archivo de evaluación, por ejemplo `data/evaluacion.txt`, que no se use durante el entrenamiento. Evita que contenga fragmentos copiados del corpus de entrenamiento.
+
 ## Entrenar
 
 ```bash
 python -m nexus_ai.train --data data/entrenamiento.txt --steps 2000 --seed 42
 ```
 
-Opciones principales:
-- `--steps`: pasos de entrenamiento.
-- `--batch-size`: ejemplos por lote.
-- `--block-size`: longitud del contexto.
-- `--eval-interval`: frecuencia de evaluación.
-- `--seed`: semilla para repetir experimentos.
-- `--device auto|cpu|cuda`: selección del dispositivo.
-- `--out`: ruta del checkpoint.
+Opciones principales: `--steps`, `--batch-size`, `--block-size`, `--eval-interval`, `--seed`, `--device auto|cpu|cuda` y `--out`.
 
-El modelo se guarda en `checkpoints/nexus.pt`.
+El entrenamiento divide el archivo en un segmento de entrenamiento y otro de validación. Si el corpus es demasiado pequeño, la validación interna reutiliza el segmento de entrenamiento y avisa; esa métrica no sustituye una evaluación independiente.
+
+## Evaluar con datos separados
+
+```bash
+python -m nexus_ai.evaluate --checkpoint checkpoints/nexus.pt --data data/evaluacion.txt
+```
+
+El programa muestra pérdida y perplejidad medidas en bytes. Son métricas de predicción del siguiente byte, no una medida directa de si el asistente responde bien.
 
 ## Conversar
 
@@ -52,7 +57,7 @@ El modelo se guarda en `checkpoints/nexus.pt`.
 python -m nexus_ai.chat --checkpoint checkpoints/nexus.pt
 ```
 
-También puedes ajustar `--max-new-tokens`, `--temperature` y `--top-k`. Escribe `salir` para terminar.
+Puedes ajustar `--max-new-tokens`, `--temperature` y `--top-k`. Escribe `salir` para terminar. El chat mantiene el prompt en la salida y utiliza el tramo final del contexto cuando este supera el límite del modelo.
 
 ## Ejecutar pruebas
 
@@ -60,26 +65,29 @@ También puedes ajustar `--max-new-tokens`, `--temperature` y `--top-k`. Escribe
 python -m unittest discover -s tests -v
 ```
 
-GitHub Actions ejecuta estas pruebas automáticamente al subir cambios o abrir un pull request.
+GitHub Actions está configurado para ejecutar estas pruebas al subir cambios o abrir un pull request; hay que comprobar en la pestaña Actions del repositorio que el proveedor haya ejecutado el flujo.
 
 ## Estructura
 
 - `nexus_ai/model.py`: arquitectura Transformer decoder causal.
-- `nexus_ai/train.py`: vocabulario, lotes, entrenamiento y checkpoint.
+- `nexus_ai/tokenizer.py`: tokenizador UTF-8 por bytes.
+- `nexus_ai/train.py`: entrenamiento y checkpoint.
+- `nexus_ai/evaluate.py`: evaluación independiente.
 - `nexus_ai/chat.py`: generación interactiva en terminal.
-- `tests/`: pruebas automáticas básicas.
-- `.github/workflows/tests.yml`: comprobación automática.
+- `tests/`: pruebas automáticas.
+- `.github/workflows/tests.yml`: integración continua.
+- `NEXUS_AI_Colab.ipynb`: cuaderno para entrenar desde Android mediante Colab.
 
 ## Lo que todavía falta
 
-1. Corpus grande, legal, variado y revisado.
-2. Tokenizador subword (BPE o SentencePiece), en lugar de caracteres.
-3. Evaluación reproducible con métricas y un conjunto de validación separado.
+1. Corpus amplio, legal, variado y revisado.
+2. Tokenizador subword (BPE o SentencePiece).
+3. Evaluación conversacional humana y conjuntos de pruebas dedicados.
 4. Mejoras de arquitectura, entrenamiento y ajuste supervisado.
 5. Memoria conversacional controlada y manejo de contexto.
 6. Evaluaciones de seguridad, privacidad y resistencia a instrucciones maliciosas.
 7. Interfaz Android y motor de inferencia móvil optimizado.
-8. Pruebas reales en el Samsung A16 y mediciones de RAM, velocidad y batería.
+8. Pruebas reales en teléfonos de distintas capacidades.
 9. Distribución instalable (APK/AAB), firma y actualizaciones.
 
 ## Uso responsable
