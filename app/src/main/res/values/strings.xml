@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">NEXUS AI</string>
+    <string name="nexus_accessibility_description">Permite a NEXUS AI leer etiquetas visibles y pulsar elementos cuando el usuario lo solicita.</string>
+</resources>
