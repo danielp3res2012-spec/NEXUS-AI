@@ -5,6 +5,7 @@ from pathlib import Path
 import torch
 
 from .model import NexusGPT
+from .tokenizer import ByteTokenizer
 
 
 def main():
@@ -34,30 +35,35 @@ def main():
     path = Path(args.data)
     if not path.is_file():
         raise SystemExit(f"No existe el corpus: {path}")
-    corpus = path.read_text(encoding="utf-8").strip()
-    if len(corpus) < args.block_size + 2:
-        raise SystemExit("El corpus es demasiado corto; añade más texto o reduce block-size.")
+    corpus = path.read_text(encoding="utf-8")
+    if not corpus.strip():
+        raise SystemExit("El corpus está vacío.")
 
-    vocab = ["<unk>"] + sorted(set(corpus))
-    stoi = {char: i for i, char in enumerate(vocab)}
-    encoded = torch.tensor([stoi[c] for c in corpus], dtype=torch.long)
-    split = int(len(encoded) * 0.9)
-    split = min(max(split, args.block_size + 1), len(encoded) - 1)
-    train_data = encoded[:split]
-    val_data = encoded[split:]
+    tokenizer = ByteTokenizer()
+    split_chars = int(len(corpus) * 0.9)
+    train_ids = tokenizer.encode(corpus[:split_chars])
+    val_ids = tokenizer.encode(corpus[split_chars:])
+    if len(train_ids) < args.block_size + 1:
+        raise SystemExit(
+            "El corpus es demasiado corto para este block-size. "
+            "Añade datos o reduce --block-size."
+        )
+    train_data = torch.tensor(train_ids, dtype=torch.long)
+    val_data = torch.tensor(val_ids, dtype=torch.long)
     if len(val_data) <= args.block_size:
         val_data = train_data
+        print("Aviso: corpus corto; se usará el segmento de entrenamiento para evaluar.")
 
     device = args.device
     if device == "auto":
         device = "cuda" if torch.cuda.is_available() else "cpu"
-    model = NexusGPT(len(vocab), block_size=args.block_size).to(device)
+    model = NexusGPT(tokenizer.vocab_size, block_size=args.block_size).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate)
 
     def batch(source):
         max_start = len(source) - args.block_size - 1
         if max_start < 0:
-            raise ValueError("No hay suficientes caracteres para crear un lote.")
+            raise ValueError("No hay suficientes bytes para crear un lote.")
         starts = torch.randint(max_start + 1, (args.batch_size,))
         x = torch.stack([source[int(i):int(i) + args.block_size] for i in starts]).to(device)
         y = torch.stack([source[int(i) + 1:int(i) + args.block_size + 1] for i in starts]).to(device)
@@ -85,8 +91,9 @@ def main():
     output = Path(args.out)
     output.parent.mkdir(parents=True, exist_ok=True)
     torch.save({
+        "format_version": 2,
+        "tokenizer": tokenizer.name,
         "model": model.cpu().state_dict(),
-        "vocab": vocab,
         "config": {
             "block_size": args.block_size, "width": 128, "layers": 4,
             "heads": 4, "dropout": 0.1,
@@ -94,6 +101,7 @@ def main():
         "training": {
             "steps": args.steps, "seed": args.seed,
             "learning_rate": args.learning_rate, "device": device,
+            "corpus_bytes": len(tokenizer.encode(corpus)),
         },
     }, output)
     print(f"Modelo guardado en {output}")
