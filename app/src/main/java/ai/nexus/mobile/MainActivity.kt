@@ -20,12 +20,15 @@ import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONObject
 import rikka.shizuku.Shizuku
+import java.io.File
+import java.security.MessageDigest
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var downloadReceiverRegistered = false
     private var textToSpeech: TextToSpeech? = null
     private var speechReady = false
+    private lateinit var localModel: NexusLocalModel
 
     private val updateDownloadReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -33,6 +36,8 @@ class MainActivity : Activity() {
             val pendingId = getSharedPreferences("nexus_updates", MODE_PRIVATE)
                 .getLong("pending_download_id", -2L)
             if (completedId == pendingId) tryInstallDownloadedUpdate()
+            val modelId = getSharedPreferences("nexus_local_model", MODE_PRIVATE).getLong("download_id", -2L)
+            if (completedId == modelId) verifyDownloadedLocalModel()
         }
     }
 
@@ -62,6 +67,13 @@ class MainActivity : Activity() {
         webView.webViewClient = WebViewClient()
         webView.webChromeClient = WebChromeClient()
         setContentView(webView)
+        localModel = NexusLocalModel(this) { message ->
+            runOnUiThread {
+                if (this::webView.isInitialized) webView.evaluateJavascript(
+                    "window.nexusLocalModelStatus(" + JSONObject.quote(message) + ");", null
+                )
+            }
+        }
         textToSpeech = TextToSpeech(this) { status ->
             speechReady = status == TextToSpeech.SUCCESS
             if (speechReady) textToSpeech?.language = Locale("es", "ES")
@@ -107,6 +119,91 @@ class MainActivity : Activity() {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         startActivity(installIntent)
+    }
+
+    private fun localModelFile(): File =
+        File(getExternalFilesDir(null) ?: filesDir, "Qwen3-0.6B.litertlm")
+
+    private fun verifyDownloadedLocalModel() {
+        val prefs = getSharedPreferences("nexus_local_model", MODE_PRIVATE)
+        val id = prefs.getLong("download_id", -1L)
+        val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+        val cursor = manager.query(DownloadManager.Query().setFilterById(id)) ?: return
+        var successful = false
+        cursor.use {
+            if (it.moveToFirst()) {
+                successful = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) ==
+                    DownloadManager.STATUS_SUCCESSFUL
+            }
+        }
+        if (!successful) {
+            runOnUiThread { webView.evaluateJavascript("window.nexusLocalModelStatus('La descarga del modelo no terminó correctamente.');", null) }
+            return
+        }
+        Thread {
+            try {
+                val file = localModelFile()
+                if (!file.isFile || file.length() !in 600_000_000L..700_000_000L) {
+                    throw IllegalStateException("El archivo descargado tiene un tamaño inesperado.")
+                }
+                val digest = MessageDigest.getInstance("SHA-256")
+                file.inputStream().buffered().use { input ->
+                    val buffer = ByteArray(1024 * 1024)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        digest.update(buffer, 0, count)
+                    }
+                }
+                val hash = digest.digest().joinToString("") { "%02x".format(it) }
+                if (hash != "c5f39b4191926786c3e6668b62af4d6eb15248dfc7a5348252a9b406f33f2108") {
+                    file.delete()
+                    throw IllegalStateException("La verificación SHA-256 falló; se eliminó el archivo incompleto.")
+                }
+                runOnUiThread {
+                    webView.evaluateJavascript(
+                        "window.nexusLocalModelStatus('Modelo descargado y verificado. Pulsa Cargar modelo local.');",
+                        null
+                    )
+                }
+                prefs.edit().remove("download_id").apply()
+            } catch (e: Exception) {
+                runOnUiThread {
+                    webView.evaluateJavascript(
+                        "window.nexusLocalModelStatus(" + JSONObject.quote(e.message ?: "Error al verificar el modelo") + ");",
+                        null
+                    )
+                }
+            }
+        }.start()
+    }
+
+    private fun startLocalModelDownload(): String {
+        val target = localModelFile()
+        if (target.exists() && target.length() in 600_000_000L..700_000_000L) {
+            return "El archivo del modelo ya está descargado. Pulsa Cargar modelo local."
+        }
+        val stats = android.os.StatFs((getExternalFilesDir(null) ?: filesDir).absolutePath)
+        if (stats.availableBytes < 1_200_000_000L) {
+            return "No hay suficiente espacio libre. Se recomienda tener al menos 1,2 GB disponibles antes de descargar el modelo."
+        }
+        return try {
+            val uri = Uri.parse("https://huggingface.co/litert-community/Qwen3-0.6B/resolve/main/Qwen3-0.6B.litertlm")
+            val request = DownloadManager.Request(uri)
+                .setTitle("Modelo local de NEXUS AI (614 MB)")
+                .setDescription("Descarga opcional. Puede tardar y consume datos.")
+                .setMimeType("application/octet-stream")
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setAllowedOverMetered(true)
+                .setAllowedOverRoaming(false)
+                .setDestinationInExternalFilesDir(this, null, "Qwen3-0.6B.litertlm")
+            val id = (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+            getSharedPreferences("nexus_local_model", MODE_PRIVATE).edit()
+                .putLong("download_id", id).apply()
+            "Descarga iniciada. Android mostrará el progreso en las notificaciones."
+        } catch (_: Exception) {
+            "No se pudo iniciar la descarga del modelo local."
+        }
     }
 
     private fun startNexusBackgroundService() {
@@ -186,6 +283,36 @@ class MainActivity : Activity() {
                 }
                 "Abriendo el reconocimiento de voz."
             } catch (_: Exception) { "No se pudo iniciar el reconocimiento de voz." }
+        }
+
+        @JavascriptInterface
+        fun downloadLocalModel(): String = startLocalModelDownload()
+
+        @JavascriptInterface
+        fun loadLocalModel(): String {
+            val file = localModelFile()
+            if (!file.isFile || file.length() !in 600_000_000L..700_000_000L) {
+                return "Primero descarga el modelo local (614 MB)."
+            }
+            localModel.load(file)
+            return "Se está cargando el modelo local. La primera carga puede tardar."
+        }
+
+        @JavascriptInterface
+        fun isLocalModelReady(): Boolean = this@MainActivity.localModel.isReady()
+
+        @JavascriptInterface
+        fun sendLocalModelMessage(message: String): String {
+            if (message.isBlank() || message.length > 2000) return "Escribe un mensaje válido."
+            if (!localModel.isReady()) return "El modelo local no está cargado."
+            localModel.send(message) { reply ->
+                runOnUiThread {
+                    webView.evaluateJavascript(
+                        "window.nexusLocalModelReply(" + JSONObject.quote(reply) + ");", null
+                    )
+                }
+            }
+            return "OK"
         }
 
         @JavascriptInterface
@@ -355,6 +482,7 @@ class MainActivity : Activity() {
             unregisterReceiver(updateDownloadReceiver)
             downloadReceiverRegistered = false
         }
+        if (this::localModel.isInitialized) localModel.close()
         textToSpeech?.stop()
         textToSpeech?.shutdown()
         textToSpeech = null
