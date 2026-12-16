@@ -14,6 +14,9 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.speech.RecognizerIntent
+import android.speech.tts.TextToSpeech
+import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONObject
 import rikka.shizuku.Shizuku
@@ -21,6 +24,8 @@ import rikka.shizuku.Shizuku
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var downloadReceiverRegistered = false
+    private var textToSpeech: TextToSpeech? = null
+    private var speechReady = false
 
     private val updateDownloadReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -50,13 +55,17 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         webView = WebView(this)
         webView.settings.javaScriptEnabled = true
-        webView.settings.domStorageEnabled = false
+        webView.settings.domStorageEnabled = true
         webView.settings.allowFileAccess = true
         webView.settings.allowContentAccess = false
         webView.addJavascriptInterface(AppBridge(), "NexusAndroid")
         webView.webViewClient = WebViewClient()
         webView.webChromeClient = WebChromeClient()
         setContentView(webView)
+        textToSpeech = TextToSpeech(this) { status ->
+            speechReady = status == TextToSpeech.SUCCESS
+            if (speechReady) textToSpeech?.language = Locale("es", "ES")
+        }
         Shizuku.addRequestPermissionResultListener(shizukuPermissionListener)
         val downloadFilter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
         if (Build.VERSION.SDK_INT >= 33) {
@@ -111,6 +120,10 @@ class MainActivity : Activity() {
         requestCode: Int, permissions: Array<out String>, grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 4109) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) launchSpeechRecognition()
+            else if (this::webView.isInitialized) webView.evaluateJavascript("window.nexusVoiceResult('');", null)
+        }
         if (requestCode == NOTIFICATION_REQUEST_CODE) {
             if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 startNexusBackgroundService()
@@ -125,7 +138,53 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun launchSpeechRecognition() {
+        try {
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es")
+                putExtra(RecognizerIntent.EXTRA_PROMPT, "Habla con NEXUS AI")
+            }
+            startActivityForResult(intent, 4110)
+        } catch (_: Exception) {
+            if (this::webView.isInitialized) webView.evaluateJavascript("window.nexusVoiceResult('');", null)
+        }
+    }
+
+    @Deprecated("Deprecated in Android API")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 4110 && this::webView.isInitialized) {
+            val spoken = if (resultCode == RESULT_OK) data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() else null
+            webView.evaluateJavascript("window.nexusVoiceResult(" + JSONObject.quote(spoken ?: "") + ");", null)
+        }
+    }
+
     private inner class AppBridge {
+        @JavascriptInterface
+        fun speak(text: String): String {
+            return try {
+                val value = text.take(3000)
+                if (speechReady && value.isNotBlank()) {
+                    textToSpeech?.speak(value, TextToSpeech.QUEUE_FLUSH, null, "nexus-tts")
+                    "Leyendo respuesta."
+                } else "La voz todavía no está lista."
+            } catch (_: Exception) { "No se pudo reproducir la voz." }
+        }
+
+        @JavascriptInterface
+        fun listen(): String {
+            return try {
+                if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 4109)
+                    "Android solicitará permiso para usar el micrófono."
+                } else {
+                    launchSpeechRecognition()
+                    "Abriendo reconocimiento de voz."
+                }
+            } catch (_: Exception) { "No se pudo iniciar el reconocimiento de voz." }
+        }
+
         @JavascriptInterface
         fun getAppVersion(): String {
             return try {
@@ -243,6 +302,9 @@ class MainActivity : Activity() {
             unregisterReceiver(updateDownloadReceiver)
             downloadReceiverRegistered = false
         }
+        textToSpeech?.stop()
+        textToSpeech?.shutdown()
+        textToSpeech = null
         super.onDestroy()
     }
 
