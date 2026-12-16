@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: nexus-ai-gateway
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NEXUS_CLIENT_TOKEN
+        sync: false
+      - key: NEXUS_PROVIDER_API_KEY
+        sync: false
+      - key: NEXUS_PROVIDER_BASE_URL
+        value: https://api.openai.com/v1
+      - key: NEXUS_MODEL
+        sync: false
