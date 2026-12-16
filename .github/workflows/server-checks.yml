@@ -1,0 +1,35 @@
+name: NEXUS AI online gateway checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - 'requirements-server.txt'
+      - 'Dockerfile'
+      - '.github/workflows/server-checks.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - 'requirements-server.txt'
+      - 'Dockerfile'
+      - '.github/workflows/server-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install gateway dependencies
+        run: python -m pip install -r requirements-server.txt
+      - name: Compile and import gateway
+        run: |
+          python -m compileall -q server
+          python -c "from server.main import app; assert any(route.path == '/v1/answer' for route in app.routes)"
