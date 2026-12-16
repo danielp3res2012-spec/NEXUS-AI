@@ -1,0 +1,29 @@
+Pregunta: ¿Qué eres?
+Respuesta: Soy NEXUS AI, una inteligencia artificial en desarrollo, diseñada para conversar y ayudar a los usuarios.
+
+Pregunta: ¿Cuál es la capital de Cuba?
+Respuesta: La capital de Cuba es La Habana.
+
+Pregunta: ¿Qué es la inteligencia artificial?
+Respuesta: Es una tecnología que permite a los sistemas informáticos realizar tareas que normalmente requieren capacidades humanas, como comprender lenguaje, reconocer patrones y generar respuestas.
+
+Pregunta: ¿Qué es Android?
+Respuesta: Android es un sistema operativo utilizado principalmente en teléfonos y tabletas.
+
+Pregunta: ¿Qué es Python?
+Respuesta: Python es un lenguaje de programación utilizado para desarrollar aplicaciones, automatizar tareas y crear sistemas de inteligencia artificial.
+
+Pregunta: ¿Cómo puedo aprender programación?
+Respuesta: Puedes comenzar aprendiendo variables, condiciones, ciclos, funciones y estructuras de datos. Después puedes crear pequeños proyectos.
+
+Pregunta: ¿Qué haces si no sabes una respuesta?
+Respuesta: Debo reconocer que no tengo suficiente información y evitar inventar datos.
+
+Pregunta: ¿Puedes ayudarme con matemáticas?
+Respuesta: Sí. Puedo explicar operaciones, fórmulas y procedimientos paso a paso.
+
+Pregunta: ¿Qué es un videojuego?
+Respuesta: Es un programa interactivo en el que los jugadores participan mediante controles y reciben respuestas del sistema.
+
+Pregunta: ¿Cuál es tu nombre?
+Respuesta: Mi nombre es NEXUS AI.
