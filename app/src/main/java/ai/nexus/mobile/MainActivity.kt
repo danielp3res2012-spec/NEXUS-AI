@@ -175,13 +175,16 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun listen(): String {
             return try {
-                if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                    requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 4109)
-                    "Android solicitará permiso para usar el micrófono."
-                } else {
-                    launchSpeechRecognition()
-                    "Abriendo reconocimiento de voz."
+                runOnUiThread {
+                    if (Build.VERSION.SDK_INT >= 23 &&
+                        checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 4109)
+                    } else {
+                        launchSpeechRecognition()
+                    }
                 }
+                "Abriendo el reconocimiento de voz."
             } catch (_: Exception) { "No se pudo iniciar el reconocimiento de voz." }
         }
 
@@ -190,6 +193,56 @@ class MainActivity : Activity() {
             return try {
                 packageManager.getPackageInfo(packageName, 0).versionName ?: "0.1.0"
             } catch (_: Exception) { "0.1.0" }
+        }
+
+        @JavascriptInterface
+        fun startBackgroundService(): String {
+            return try {
+                runOnUiThread {
+                    if (Build.VERSION.SDK_INT >= 33 &&
+                        checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        requestPermissions(
+                            arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                            NOTIFICATION_REQUEST_CODE
+                        )
+                    } else {
+                        startNexusBackgroundService()
+                        webView.evaluateJavascript(
+                            "window.nexusBackgroundResult(true, 'Se solicitó iniciar el servicio. Comprueba la notificación de NEXUS.');",
+                            null
+                        )
+                    }
+                }
+                "Solicitud de activación enviada a Android."
+            } catch (_: Exception) {
+                "Android no permitió iniciar el servicio en segundo plano."
+            }
+        }
+
+        @JavascriptInterface
+        fun stopBackgroundService(): String {
+            return try {
+                runOnUiThread {
+                    startService(
+                        Intent(this@MainActivity, NexusBackgroundService::class.java)
+                            .setAction(NexusBackgroundService.ACTION_STOP)
+                    )
+                    webView.evaluateJavascript(
+                        "window.nexusBackgroundResult(false, 'Se solicitó detener el servicio.');",
+                        null
+                    )
+                }
+                "Solicitud para detener NEXUS enviada."
+            } catch (_: Exception) {
+                "No se pudo detener el servicio en segundo plano."
+            }
+        }
+
+        @JavascriptInterface
+        fun isBackgroundServiceActive(): Boolean {
+            return getSharedPreferences("nexus_background", MODE_PRIVATE)
+                .getBoolean("active", false)
         }
 
         @JavascriptInterface
