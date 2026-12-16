@@ -1,9 +1,15 @@
 package ai.nexus.mobile
 
 import android.app.Activity
+import android.app.DownloadManager
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.os.Build
+import android.net.Uri
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -14,6 +20,16 @@ import rikka.shizuku.Shizuku
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
+    private var downloadReceiverRegistered = false
+
+    private val updateDownloadReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val completedId = intent?.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L) ?: -1L
+            val pendingId = getSharedPreferences("nexus_updates", MODE_PRIVATE)
+                .getLong("pending_download_id", -2L)
+            if (completedId == pendingId) tryInstallDownloadedUpdate()
+        }
+    }
 
     companion object {
         private const val SHIZUKU_REQUEST_CODE = 4107
@@ -41,6 +57,14 @@ class MainActivity : Activity() {
         webView.webChromeClient = WebChromeClient()
         setContentView(webView)
         Shizuku.addRequestPermissionResultListener(shizukuPermissionListener)
+        val downloadFilter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(updateDownloadReceiver, downloadFilter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            registerReceiver(updateDownloadReceiver, downloadFilter)
+        }
+        downloadReceiverRegistered = true
         if (savedInstanceState == null) {
             webView.loadUrl("file:///android_asset/index.html")
         } else {
@@ -48,7 +72,63 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun tryInstallDownloadedUpdate() {
+        val prefs = getSharedPreferences("nexus_updates", MODE_PRIVATE)
+        val downloadId = prefs.getLong("pending_download_id", -1L)
+        if (downloadId < 0L) return
+        val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+        val cursor = manager.query(DownloadManager.Query().setFilterById(downloadId)) ?: return
+        cursor.use {
+            if (!it.moveToFirst()) return
+            val status = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
+            if (status != DownloadManager.STATUS_SUCCESSFUL) return
+        }
+        if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
+            startActivity(Intent(
+                android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:$packageName")
+            ))
+            return
+        }
+        val apkUri = manager.getUriForDownloadedFile(downloadId) ?: return
+        prefs.edit().remove("pending_download_id").apply()
+        val installIntent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(apkUri, "application/vnd.android.package-archive")
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        startActivity(installIntent)
+    }
+
     private inner class AppBridge {
+        @JavascriptInterface
+        fun getAppVersion(): String {
+            return try {
+                packageManager.getPackageInfo(packageName, 0).versionName ?: "0.1.0"
+            } catch (_: Exception) { "0.1.0" }
+        }
+
+        @JavascriptInterface
+        fun downloadAndInstallUpdate(downloadUrl: String): String {
+            return try {
+                val uri = Uri.parse(downloadUrl)
+                val path = uri.path.orEmpty()
+                if (uri.scheme != "https" || uri.host != "github.com" ||
+                    !path.contains("/releases/download/") ||
+                    !path.endsWith(".apk", ignoreCase = true)
+                ) return "Enlace de actualización no válido."
+                val request = DownloadManager.Request(uri)
+                    .setTitle("Actualización de NEXUS AI")
+                    .setDescription("Descargando una versión firmada de NEXUS AI")
+                    .setMimeType("application/vnd.android.package-archive")
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setAllowedOverMetered(true)
+                    .setAllowedOverRoaming(false)
+                val id = (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+                getSharedPreferences("nexus_updates", MODE_PRIVATE).edit()
+                    .putLong("pending_download_id", id).apply()
+                "Descarga iniciada. Android mostrará una notificación al terminar."
+            } catch (_: Exception) { "No se pudo iniciar la descarga de la actualización." }
+        }
         @JavascriptInterface
         fun getShizukuStatus(): String {
             val result = JSONObject()
@@ -124,8 +204,19 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (Build.VERSION.SDK_INT < 26 || packageManager.canRequestPackageInstalls()) {
+            tryInstallDownloadedUpdate()
+        }
+    }
+
     override fun onDestroy() {
         Shizuku.removeRequestPermissionResultListener(shizukuPermissionListener)
+        if (downloadReceiverRegistered) {
+            unregisterReceiver(updateDownloadReceiver)
+            downloadReceiverRegistered = false
+        }
         super.onDestroy()
     }
 
