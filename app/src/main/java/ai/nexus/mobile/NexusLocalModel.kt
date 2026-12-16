@@ -77,7 +77,7 @@ class NexusLocalModel(context: Context, private val onState: (String) -> Unit) {
             }
             try {
                 val response = activeConversation.sendMessage(message.take(2000))
-                val answer = response.text
+                val answer = response.toString()
                 onReply(if (answer.isBlank()) "El modelo no generó una respuesta." else answer)
             } catch (e: Exception) {
                 onReply("Error del modelo local: " + (e.message ?: "fallo de inferencia"))
