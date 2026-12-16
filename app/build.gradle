@@ -3,6 +3,9 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
+def nexusVersionName = System.getenv('NEXUS_VERSION_NAME') ?: '0.1.0'
+def nexusVersionCode = (System.getenv('NEXUS_VERSION_CODE') ?: '1').toInteger()
+
 android {
     namespace 'ai.nexus.mobile'
     compileSdk 35
@@ -11,9 +14,26 @@ android {
         applicationId 'ai.nexus.mobile'
         minSdk 24
         targetSdk 35
-        versionCode 1
-        versionName '0.1.0'
+        versionCode nexusVersionCode
+        versionName nexusVersionName
     }
+
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('NEXUS_KEYSTORE_PATH') ?: 'release-key.jks')
+            storePassword System.getenv('NEXUS_KEYSTORE_PASSWORD') ?: ''
+            keyAlias System.getenv('NEXUS_KEY_ALIAS') ?: 'nexusrelease'
+            keyPassword System.getenv('NEXUS_KEY_PASSWORD') ?: ''
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -22,7 +42,6 @@ android {
     kotlinOptions { jvmTarget = '17' }
 }
 
- 
 dependencies {
     implementation 'dev.rikka.shizuku:api:13.1.5'
     implementation 'dev.rikka.shizuku:provider:13.1.5'
