@@ -5,4 +5,5 @@ venv/
 .env
 checkpoints/
 data/entrenamiento.txt
+data/evaluacion.txt
 .ipynb_checkpoints/
