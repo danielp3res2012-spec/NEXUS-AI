@@ -24,6 +24,8 @@ class AndroidBridgeContractTests(unittest.TestCase):
         html = (ROOT / "app/src/main/assets/index.html").read_text(encoding="utf-8")
         for mode in ('value="auto"', 'value="local"', 'value="online"'):
             self.assertIn(mode, html)
+        self.assertIn('id="ai-client-token"', html)
+        self.assertIn("'Authorization':'Bearer '+token", html)
 
 
 if __name__ == "__main__":
