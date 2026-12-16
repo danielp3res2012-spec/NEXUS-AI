@@ -302,13 +302,14 @@ class MainActivity : Activity() {
         fun isLocalModelReady(): Boolean = this@MainActivity.localModel.isReady()
 
         @JavascriptInterface
-        fun sendLocalModelMessage(message: String): String {
-            if (message.isBlank() || message.length > 2000) return "Escribe un mensaje válido."
+        fun sendLocalModelMessage(message: String, requestId: String): String {
+            if (message.isBlank() || message.length > 2000 || requestId.length > 80) return "Mensaje no válido."
             if (!localModel.isReady()) return "El modelo local no está cargado."
             localModel.send(message) { reply ->
                 runOnUiThread {
                     webView.evaluateJavascript(
-                        "window.nexusLocalModelReply(" + JSONObject.quote(reply) + ");", null
+                        "window.nexusLocalModelReply(" + JSONObject.quote(requestId) + "," +
+                            JSONObject.quote(reply) + ");", null
                     )
                 }
             }
