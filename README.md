@@ -1,19 +1,19 @@
 # NEXUS AI
 
-NEXUS AI es un proyecto educativo para construir un modelo de lenguaje pequeño **desde cero**, sin descargar pesos de ChatGPT ni de otro modelo preentrenado.
+NEXUS AI es un proyecto educativo para construir un modelo de lenguaje pequeño **desde pesos aleatorios**, sin descargar pesos de ChatGPT ni de otro modelo preentrenado.
 
-## Estado
+## Estado actual
 
-**Versión inicial: prototipo de investigación.** Incluye un Transformer decoder pequeño, entrenamiento desde texto y generación de texto. No es todavía un asistente comparable con ChatGPT: su calidad depende de los datos, el tamaño del modelo y el entrenamiento.
+**Prototipo experimental.** Incluye un Transformer decoder pequeño, entrenamiento desde texto, generación carácter por carácter y chat de terminal. No es todavía un asistente comparable con ChatGPT ni sigue instrucciones de forma fiable.
 
-## Qué necesitas
+## Requisitos
 
 - Python 3.10 o posterior.
-- PyTorch.
-- Un archivo de texto propio y con permiso de uso para entrenar.
-- Para entrenamientos mayores, una GPU en la nube (por ejemplo, Google Colab).
+- PyTorch 2.2 o posterior.
+- Un corpus UTF-8 propio y con permiso de uso.
+- Para experimentos mayores, una GPU en la nube (por ejemplo, Google Colab).
 
-Android puede utilizarse para editar el proyecto y ejecutar tareas ligeras. El entrenamiento de modelos grandes no es realista en un teléfono; PyTorch tampoco está disponible de forma uniforme en todas las instalaciones de Termux.
+Android puede utilizarse para editar el proyecto. El entrenamiento de este modelo es más práctico en una computadora o GPU en la nube; instalar PyTorch en Termux no funciona de manera uniforme.
 
 ## Preparación
 
@@ -23,17 +23,28 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-En Windows activa el entorno con `.venv\\Scripts\\activate`.
+En Windows: `.venv\\Scripts\\activate`.
+
+## Preparar los datos
+
+Crea `data/entrenamiento.txt` con texto UTF-8 que tengas derecho a utilizar. El archivo de ejemplo solo muestra el formato: no sirve para entrenar un modelo útil. No incluyas contraseñas, datos privados ni conversaciones de otras personas sin permiso.
 
 ## Entrenar
 
-Coloca texto UTF-8 que tengas derecho a utilizar en `data/entrenamiento.txt`. El corpus debe ser suficientemente grande y de buena calidad. Después:
-
 ```bash
-python -m nexus_ai.train --data data/entrenamiento.txt --steps 2000
+python -m nexus_ai.train --data data/entrenamiento.txt --steps 2000 --seed 42
 ```
 
-El modelo y su vocabulario se guardan en `checkpoints/nexus.pt`.
+Opciones principales:
+- `--steps`: pasos de entrenamiento.
+- `--batch-size`: ejemplos por lote.
+- `--block-size`: longitud del contexto.
+- `--eval-interval`: frecuencia de evaluación.
+- `--seed`: semilla para repetir experimentos.
+- `--device auto|cpu|cuda`: selección del dispositivo.
+- `--out`: ruta del checkpoint.
+
+El modelo se guarda en `checkpoints/nexus.pt`.
 
 ## Conversar
 
@@ -41,23 +52,36 @@ El modelo y su vocabulario se guardan en `checkpoints/nexus.pt`.
 python -m nexus_ai.chat --checkpoint checkpoints/nexus.pt
 ```
 
-Escribe `salir` para terminar. El modelo genera texto carácter por carácter; en esta primera versión no sigue instrucciones de forma fiable.
+También puedes ajustar `--max-new-tokens`, `--temperature` y `--top-k`. Escribe `salir` para terminar.
+
+## Ejecutar pruebas
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+GitHub Actions ejecuta estas pruebas automáticamente al subir cambios o abrir un pull request.
 
 ## Estructura
 
-- `nexus_ai/model.py`: arquitectura Transformer decoder.
-- `nexus_ai/train.py`: preparación de vocabulario y entrenamiento.
-- `nexus_ai/chat.py`: generación interactiva.
-- `data/entrenamiento.txt.example`: ejemplo mínimo de formato, no un corpus útil para entrenar.
+- `nexus_ai/model.py`: arquitectura Transformer decoder causal.
+- `nexus_ai/train.py`: vocabulario, lotes, entrenamiento y checkpoint.
+- `nexus_ai/chat.py`: generación interactiva en terminal.
+- `tests/`: pruebas automáticas básicas.
+- `.github/workflows/tests.yml`: comprobación automática.
 
-## Próximos hitos
+## Lo que todavía falta
 
-1. Mejorar tokenización y evaluación.
-2. Preparar un corpus amplio, legal y curado.
-3. Entrenar en GPU y registrar experimentos.
-4. Añadir ajuste supervisado, pruebas de seguridad y evaluación.
-5. Crear una interfaz Android y optimizar inferencia móvil.
+1. Corpus grande, legal, variado y revisado.
+2. Tokenizador subword (BPE o SentencePiece), en lugar de caracteres.
+3. Evaluación reproducible con métricas y un conjunto de validación separado.
+4. Mejoras de arquitectura, entrenamiento y ajuste supervisado.
+5. Memoria conversacional controlada y manejo de contexto.
+6. Evaluaciones de seguridad, privacidad y resistencia a instrucciones maliciosas.
+7. Interfaz Android y motor de inferencia móvil optimizado.
+8. Pruebas reales en el Samsung A16 y mediciones de RAM, velocidad y batería.
+9. Distribución instalable (APK/AAB), firma y actualizaciones.
 
 ## Uso responsable
 
-No introduzcas datos personales, secretos ni material sin derechos. El modelo puede producir información falsa o sesgada; no debe utilizarse como autoridad médica, legal o financiera.
+El modelo puede inventar información o reproducir sesgos. No debe utilizarse como autoridad médica, legal o financiera. Revisa los datos y sus licencias antes de entrenar.
