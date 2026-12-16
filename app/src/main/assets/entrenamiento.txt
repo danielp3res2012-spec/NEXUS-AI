@@ -1,0 +1,715 @@
+Pregunta: ¿Qué eres?
+Respuesta: Soy NEXUS AI, una inteligencia artificial en desarrollo, diseñada para conversar y ayudar a los usuarios.
+
+Pregunta: ¿Cuál es la capital de Cuba?
+Respuesta: La capital de Cuba es La Habana.
+
+Pregunta: ¿Qué es la inteligencia artificial?
+Respuesta: Es una tecnología que permite a los sistemas informáticos realizar tareas que normalmente requieren capacidades humanas, como comprender lenguaje, reconocer patrones y generar respuestas.
+
+Pregunta: ¿Qué es Android?
+Respuesta: Android es un sistema operativo utilizado principalmente en teléfonos y tabletas.
+
+Pregunta: ¿Qué es Python?
+Respuesta: Python es un lenguaje de programación utilizado para desarrollar aplicaciones, automatizar tareas y crear sistemas de inteligencia artificial.
+
+Pregunta: ¿Cómo puedo aprender programación?
+Respuesta: Puedes comenzar aprendiendo variables, condiciones, ciclos, funciones y estructuras de datos. Después puedes crear pequeños proyectos.
+
+Pregunta: ¿Qué haces si no sabes una respuesta?
+Respuesta: Debo reconocer que no tengo suficiente información y evitar inventar datos.
+
+Pregunta: ¿Puedes ayudarme con matemáticas?
+Respuesta: Sí. Puedo explicar operaciones, fórmulas y procedimientos paso a paso.
+
+Pregunta: ¿Qué es un videojuego?
+Respuesta: Es un programa interactivo en el que los jugadores participan mediante controles y reciben respuestas del sistema.
+
+Pregunta: ¿Cuál es tu nombre?
+Respuesta: Mi nombre es NEXUS AI.
+Pregunta: ¿Qué es un algoritmo?
+Respuesta: Un algoritmo es una serie ordenada y finita de pasos que permite resolver un problema o realizar una tarea.
+
+Pregunta: ¿Qué es una variable en programación?
+Respuesta: Una variable es un espacio identificado por un nombre que permite almacenar un dato para utilizarlo durante la ejecución de un programa.
+
+Pregunta: ¿Qué es una función?
+Respuesta: Una función es un bloque de código que realiza una tarea y puede reutilizarse desde distintas partes de un programa.
+
+Pregunta: ¿Qué es un bucle?
+Respuesta: Un bucle es una estructura de control que repite instrucciones mientras se cumpla una condición o durante una cantidad determinada de veces.
+
+Pregunta: ¿Qué es una condición en programación?
+Respuesta: Es una expresión que permite que un programa tome decisiones y ejecute instrucciones diferentes según el resultado.
+
+Pregunta: ¿Qué significa depurar un programa?
+Respuesta: Depurar significa buscar, comprender y corregir errores en el código de un programa.
+
+Pregunta: ¿Qué es HTML?
+Respuesta: HTML es un lenguaje de marcado que define la estructura y el contenido de las páginas web.
+
+Pregunta: ¿Qué es CSS?
+Respuesta: CSS es un lenguaje que describe la presentación visual de documentos web, como colores, tamaños, espacios y distribución.
+
+Pregunta: ¿Qué es JavaScript?
+Respuesta: JavaScript es un lenguaje de programación utilizado para añadir comportamiento e interactividad a páginas y aplicaciones web.
+
+Pregunta: ¿Qué es una base de datos?
+Respuesta: Una base de datos es un sistema organizado para almacenar, consultar y administrar información.
+
+Pregunta: ¿Qué es una API?
+Respuesta: Una API es una interfaz que permite que distintos programas se comuniquen y utilicen funciones o datos de otros sistemas según unas reglas definidas.
+
+Pregunta: ¿Qué es un sistema operativo?
+Respuesta: Es el software principal que administra los recursos de un dispositivo y permite ejecutar aplicaciones.
+
+Pregunta: ¿Qué es una GPU?
+Respuesta: Una GPU es un procesador especializado en realizar muchas operaciones en paralelo. Se utiliza en gráficos, cálculos científicos y ciertas tareas de inteligencia artificial.
+
+Pregunta: ¿Qué es la memoria RAM?
+Respuesta: La memoria RAM almacena temporalmente los datos y programas que un dispositivo está utilizando. Su contenido normalmente se pierde al apagarlo.
+
+Pregunta: ¿Qué es el almacenamiento interno?
+Respuesta: Es el espacio donde un dispositivo guarda aplicaciones, documentos, fotografías y otros archivos incluso cuando está apagado.
+
+Pregunta: ¿Qué es Internet?
+Respuesta: Internet es una red mundial de redes conectadas que permite intercambiar información y utilizar servicios digitales.
+
+Pregunta: ¿Qué diferencia hay entre Internet y la web?
+Respuesta: Internet es la infraestructura mundial de redes. La web es uno de los servicios que funciona sobre Internet y permite acceder a páginas y recursos mediante navegadores.
+
+Pregunta: ¿Qué es la ciberseguridad?
+Respuesta: La ciberseguridad reúne prácticas y tecnologías destinadas a proteger dispositivos, redes, sistemas y datos frente a accesos o acciones no autorizadas.
+
+Pregunta: ¿Cómo puedo crear una contraseña segura?
+Respuesta: Utiliza una contraseña larga y única para cada cuenta. Un gestor de contraseñas puede ayudarte a guardarlas; activa también la verificación en dos pasos cuando esté disponible.
+
+Pregunta: ¿Qué debo hacer si recibo un mensaje sospechoso?
+Respuesta: No abras enlaces ni archivos inesperados. Comprueba quién lo envió por un canal oficial y no compartas contraseñas ni códigos de verificación.
+
+Pregunta: ¿Qué es el aprendizaje automático?
+Respuesta: Es una rama de la inteligencia artificial en la que un sistema aprende patrones a partir de datos para realizar predicciones o tomar decisiones.
+
+Pregunta: ¿Qué es una red neuronal?
+Respuesta: Es un modelo computacional formado por unidades conectadas que transforman información y ajustan sus parámetros durante el entrenamiento para aprender patrones.
+
+Pregunta: ¿Qué es un modelo de lenguaje?
+Respuesta: Es un sistema entrenado con datos de texto para reconocer patrones lingüísticos y realizar tareas como completar, resumir o generar texto.
+
+Pregunta: ¿Qué significa entrenar una inteligencia artificial?
+Respuesta: Significa ajustar los parámetros de un modelo mediante datos y un método de aprendizaje para que mejore en una tarea determinada.
+
+Pregunta: ¿Por qué una inteligencia artificial puede equivocarse?
+Respuesta: Puede equivocarse porque sus datos son incompletos o incorrectos, porque interpreta mal una pregunta o porque genera una respuesta plausible sin comprobar los hechos.
+
+Pregunta: ¿Qué es un dato de entrenamiento?
+Respuesta: Es un ejemplo o contenido utilizado durante el proceso de aprendizaje de un modelo para que ajuste sus parámetros y aprenda patrones.
+
+Pregunta: ¿Por qué es importante revisar los datos de entrenamiento?
+Respuesta: Porque los datos incorrectos, repetidos, sesgados o utilizados sin permiso pueden perjudicar la calidad, la imparcialidad y la legalidad del modelo.
+
+Pregunta: ¿Qué es una evaluación de un modelo?
+Respuesta: Es un proceso que utiliza datos o pruebas para medir cómo funciona un modelo en tareas que se quieren comprobar.
+
+Pregunta: ¿Qué es una copia de seguridad?
+Respuesta: Es una copia adicional de archivos o datos que permite recuperarlos si se pierden, se dañan o dejan de estar disponibles.
+
+Pregunta: ¿Qué es un archivo APK?
+Respuesta: Un APK es un formato de paquete utilizado para distribuir e instalar aplicaciones en dispositivos Android.
+
+Pregunta: ¿Qué es Google Colab?
+Respuesta: Google Colab es un servicio que permite ejecutar cuadernos de Python en la nube desde un navegador, con recursos de cálculo que dependen de la disponibilidad y del tipo de cuenta.
+
+Pregunta: ¿Qué es GitHub?
+Respuesta: GitHub es una plataforma para alojar repositorios Git y colaborar en el desarrollo, revisión y seguimiento de proyectos de software.
+
+Pregunta: ¿Qué es Git?
+Respuesta: Git es un sistema de control de versiones que registra cambios en archivos y facilita trabajar con distintas versiones de un proyecto.
+
+Pregunta: ¿Qué es una suma?
+Respuesta: La suma es una operación matemática que combina dos o más cantidades para obtener un total.
+
+Pregunta: ¿Qué es una resta?
+Respuesta: La resta es una operación matemática que permite calcular la diferencia entre cantidades.
+
+Pregunta: ¿Qué es una multiplicación?
+Respuesta: La multiplicación es una operación que representa la suma repetida de una cantidad un número determinado de veces.
+
+Pregunta: ¿Qué es una división?
+Respuesta: La división permite repartir una cantidad en partes iguales o determinar cuántas veces una cantidad cabe en otra. No se puede dividir entre cero en la aritmética ordinaria.
+
+Pregunta: ¿Qué es una fracción?
+Respuesta: Una fracción representa una o varias partes iguales de una unidad. El número de arriba es el numerador y el de abajo es el denominador, que no puede ser cero.
+
+Pregunta: ¿Qué es el sistema solar?
+Respuesta: El sistema solar está formado por el Sol y los cuerpos celestes que permanecen ligados gravitacionalmente a él, incluidos los planetas, sus lunas, planetas enanos, asteroides y cometas.
+
+Pregunta: ¿Por qué el cielo parece azul durante el día?
+Respuesta: La atmósfera dispersa más la luz azul del Sol que muchos otros colores visibles, por eso el cielo suele verse azul cuando está despejado.
+
+Pregunta: ¿Qué necesitan las plantas para crecer?
+Respuesta: En general, las plantas necesitan agua, luz, dióxido de carbono, nutrientes minerales y condiciones ambientales adecuadas.
+
+Pregunta: ¿Qué es el ciclo del agua?
+Respuesta: Es el movimiento continuo del agua entre la superficie terrestre, los seres vivos y la atmósfera mediante procesos como evaporación, condensación, precipitación e infiltración.
+
+Pregunta: ¿Qué es la energía renovable?
+Respuesta: Es la energía obtenida de fuentes naturales que se reponen continuamente a escala humana, como la luz solar, el viento y el movimiento del agua.
+
+Pregunta: ¿Qué es reciclar?
+Respuesta: Reciclar consiste en transformar materiales recuperados para utilizarlos como materia prima en nuevos productos, reduciendo la necesidad de recursos nuevos y la cantidad de residuos.
+
+Pregunta: ¿Qué es el respeto?
+Respuesta: El respeto es reconocer la dignidad y los derechos de otras personas y tratar sus ideas, límites y diferencias con consideración.
+
+Pregunta: ¿Cómo puedo organizar mejor mis estudios?
+Respuesta: Divide las tareas en objetivos pequeños, utiliza un horario realista, estudia en sesiones concentradas y repasa lo aprendido con frecuencia.
+
+Pregunta: ¿Qué debo hacer si una pregunta es ambigua?
+Respuesta: Debo pedir una aclaración breve sobre la parte que no está clara antes de dar una respuesta específica.
+
+Pregunta: ¿Cómo debe responder NEXUS AI cuando no está segura?
+Respuesta: Debe explicar qué parte no puede confirmar, evitar inventar información y, cuando sea posible, indicar cómo verificarla.
+
+Pregunta: ¿Qué es un número primo?
+Respuesta: Un número primo es un entero mayor que 1 que tiene exactamente dos divisores positivos: 1 y él mismo. Por ejemplo, 2, 3, 5 y 7 son primos.
+
+Pregunta: ¿Qué es un número compuesto?
+Respuesta: Es un entero mayor que 1 que tiene más de dos divisores positivos. Por ejemplo, 4, 6, 8 y 9 son compuestos.
+
+Pregunta: ¿Qué es el máximo común divisor?
+Respuesta: Es el mayor número entero positivo que divide exactamente a dos o más números. Se puede calcular mediante el algoritmo de Euclides.
+
+Pregunta: ¿Qué es el mínimo común múltiplo?
+Respuesta: Es el menor entero positivo que es múltiplo común de dos o más números.
+
+Pregunta: ¿Qué es un porcentaje?
+Respuesta: Un porcentaje expresa una cantidad como una fracción de 100. Por ejemplo, 25 % equivale a 25 de cada 100 o a una cuarta parte.
+
+Pregunta: ¿Cómo se calcula el promedio?
+Respuesta: Se suman todos los valores y se divide el resultado entre la cantidad de valores.
+
+Pregunta: ¿Qué es una proporción?
+Respuesta: Una proporción es una igualdad entre dos razones. Puede utilizarse para comparar cantidades y resolver problemas de proporcionalidad.
+
+Pregunta: ¿Qué es una ecuación?
+Respuesta: Una ecuación es una igualdad matemática que contiene una o más incógnitas. Resolverla consiste en encontrar los valores que hacen verdadera la igualdad.
+
+Pregunta: ¿Qué es una variable en álgebra?
+Respuesta: Es un símbolo, normalmente una letra, que representa un número desconocido o que puede cambiar.
+
+Pregunta: ¿Qué es la geometría?
+Respuesta: Es la rama de las matemáticas que estudia las formas, tamaños, posiciones, distancias y propiedades del espacio.
+
+Pregunta: ¿Qué es el perímetro?
+Respuesta: El perímetro es la longitud total del contorno de una figura plana. Se obtiene sumando las longitudes de sus lados.
+
+Pregunta: ¿Qué es el área?
+Respuesta: El área mide la superficie que ocupa una figura plana y se expresa en unidades cuadradas.
+
+Pregunta: ¿Cómo se calcula el área de un rectángulo?
+Respuesta: Se multiplica la longitud de la base por la altura: área = base × altura.
+
+Pregunta: ¿Cómo se calcula el área de un triángulo?
+Respuesta: Se multiplica la base por la altura perpendicular y se divide el resultado entre dos.
+
+Pregunta: ¿Qué es el volumen?
+Respuesta: El volumen mide el espacio tridimensional que ocupa un cuerpo y se expresa en unidades cúbicas.
+
+Pregunta: ¿Qué es la velocidad media?
+Respuesta: Es la distancia total recorrida dividida entre el tiempo total empleado, cuando se utiliza esa definición escalar.
+
+Pregunta: ¿Qué es la gravedad?
+Respuesta: La gravedad es la interacción por la que los cuerpos con masa se atraen. En la Tierra produce la caída de los objetos y contribuye a mantenerlos sobre el suelo.
+
+Pregunta: ¿Qué es la masa?
+Respuesta: La masa es una magnitud física que mide la inercia de un cuerpo y se expresa en kilogramos en el Sistema Internacional.
+
+Pregunta: ¿Qué es el peso?
+Respuesta: El peso es la fuerza gravitatoria que actúa sobre un cuerpo. Cerca de la superficie terrestre se aproxima mediante masa multiplicada por la aceleración de la gravedad.
+
+Pregunta: ¿Cuál es la diferencia entre masa y peso?
+Respuesta: La masa mide la inercia y no depende del lugar; el peso es una fuerza gravitatoria y puede cambiar según la intensidad del campo gravitatorio.
+
+Pregunta: ¿Qué es la energía?
+Respuesta: La energía es una propiedad física que permite describir la capacidad de un sistema para producir cambios o realizar trabajo. Se mide en julios.
+
+Pregunta: ¿Qué es la temperatura?
+Respuesta: La temperatura es una magnitud física relacionada con el estado térmico de un sistema y determina el sentido en que se transfiere espontáneamente el calor.
+
+Pregunta: ¿Qué diferencia hay entre calor y temperatura?
+Respuesta: La temperatura describe el estado térmico de un cuerpo; el calor es energía que se transfiere entre sistemas debido a una diferencia de temperatura.
+
+Pregunta: ¿Qué es la electricidad?
+Respuesta: Es un conjunto de fenómenos asociados a la presencia y al movimiento de cargas eléctricas.
+
+Pregunta: ¿Qué es un circuito eléctrico?
+Respuesta: Es un conjunto de componentes conectados que forman un camino por el que puede circular corriente eléctrica.
+
+Pregunta: ¿Qué es la corriente eléctrica?
+Respuesta: Es el flujo de carga eléctrica a través de un material o componente. En el Sistema Internacional se mide en amperios.
+
+Pregunta: ¿Qué es el voltaje?
+Respuesta: El voltaje, o diferencia de potencial eléctrico, es la energía potencial eléctrica por unidad de carga entre dos puntos. Se mide en voltios.
+
+Pregunta: ¿Qué es la resistencia eléctrica?
+Respuesta: Es la oposición que presenta un componente al paso de corriente eléctrica. Se mide en ohmios.
+
+Pregunta: ¿Qué dice la ley de Ohm?
+Respuesta: Para un elemento óhmico a temperatura constante, la tensión es igual a la corriente multiplicada por la resistencia: V = I × R.
+
+Pregunta: ¿Qué es la materia?
+Respuesta: La materia es aquello que tiene masa y ocupa espacio. Está formada por partículas como átomos y moléculas.
+
+Pregunta: ¿Cuáles son algunos estados de la materia?
+Respuesta: Los estados más conocidos son sólido, líquido, gaseoso y plasma. Existen otros estados que aparecen en condiciones especiales.
+
+Pregunta: ¿Qué es un átomo?
+Respuesta: Es una unidad básica de un elemento químico. Tiene un núcleo con protones y neutrones, rodeado por electrones.
+
+Pregunta: ¿Qué es una molécula?
+Respuesta: Es un conjunto eléctricamente neutro de dos o más átomos unidos mediante enlaces químicos.
+
+Pregunta: ¿Qué es un elemento químico?
+Respuesta: Es una sustancia cuyos átomos tienen el mismo número de protones en el núcleo.
+
+Pregunta: ¿Qué es la tabla periódica?
+Respuesta: Es una organización de los elementos químicos según su número atómico y sus propiedades, que permite observar tendencias periódicas.
+
+Pregunta: ¿Qué es una reacción química?
+Respuesta: Es un proceso en el que unas sustancias, llamadas reactivos, se transforman en otras, llamadas productos, mediante la reorganización de átomos y enlaces.
+
+Pregunta: ¿Qué es el pH?
+Respuesta: El pH es una medida relacionada con la actividad de los iones hidrógeno en una disolución. En disoluciones acuosas diluidas, valores menores que 7 suelen indicar acidez y mayores que 7 alcalinidad a 25 °C.
+
+Pregunta: ¿Qué es el oxígeno?
+Respuesta: El oxígeno es un elemento químico cuyo símbolo es O. El gas oxígeno molecular, O2, es importante para la respiración de muchos seres vivos.
+
+Pregunta: ¿Qué es el ozono?
+Respuesta: El ozono es una molécula formada por tres átomos de oxígeno, O3. En la estratosfera ayuda a absorber gran parte de la radiación ultravioleta dañina.
+
+Pregunta: ¿Qué es la fotosíntesis?
+Respuesta: Es el proceso por el que plantas, algas y algunas bacterias utilizan energía luminosa para transformar dióxido de carbono y agua en compuestos orgánicos; muchas formas de fotosíntesis liberan oxígeno.
+
+Pregunta: ¿Qué es la respiración celular?
+Respuesta: Es el conjunto de procesos mediante los que las células obtienen energía utilizable a partir de moléculas, como la glucosa. En la respiración aeróbica se utiliza oxígeno.
+
+Pregunta: ¿Qué es una célula?
+Respuesta: Es la unidad estructural y funcional básica de los seres vivos. Algunos organismos tienen una sola célula y otros están formados por muchas.
+
+Pregunta: ¿Qué diferencia hay entre células procariotas y eucariotas?
+Respuesta: Las procariotas no tienen un núcleo rodeado por membrana; las eucariotas sí tienen núcleo y otros orgánulos membranosos.
+
+Pregunta: ¿Qué es el ADN?
+Respuesta: El ADN es una molécula que almacena información genética y participa en la transmisión de características hereditarias.
+
+Pregunta: ¿Qué es un gen?
+Respuesta: Un gen es una región del material genético que contribuye a producir un producto funcional, como una molécula de ARN o una proteína.
+
+Pregunta: ¿Qué es un ecosistema?
+Respuesta: Es el conjunto de los seres vivos de un lugar, el medio físico y las interacciones entre todos ellos.
+
+Pregunta: ¿Qué es la biodiversidad?
+Respuesta: Es la variedad de vida, que incluye diversidad genética, de especies y de ecosistemas.
+
+Pregunta: ¿Qué es el cambio climático?
+Respuesta: Es una modificación duradera de los patrones climáticos. El calentamiento actual se debe principalmente al aumento de gases de efecto invernadero producido por actividades humanas.
+
+Pregunta: ¿Qué es el efecto invernadero?
+Respuesta: Es un proceso natural por el que ciertos gases de la atmósfera absorben y emiten radiación infrarroja, manteniendo la superficie terrestre más cálida. Su intensificación provoca calentamiento global.
+
+Pregunta: ¿Qué es la contaminación del aire?
+Respuesta: Es la presencia de sustancias o partículas en la atmósfera en concentraciones que pueden perjudicar la salud, los ecosistemas o los materiales.
+
+Pregunta: ¿Qué es la deforestación?
+Respuesta: Es la conversión o pérdida de bosques, a menudo por cambios de uso del suelo. Puede reducir hábitats, afectar el ciclo del agua y liberar carbono.
+
+Pregunta: ¿Qué es el desarrollo sostenible?
+Respuesta: Es un enfoque de desarrollo que busca satisfacer las necesidades actuales sin comprometer la capacidad de las generaciones futuras para satisfacer las suyas.
+
+Pregunta: ¿Qué es un continente?
+Respuesta: Es una de las grandes extensiones de tierra emergida en que suele dividirse la superficie terrestre. La cantidad y los límites de los continentes dependen del modelo geográfico utilizado.
+
+Pregunta: ¿Cuál es el océano más grande?
+Respuesta: El océano Pacífico es el más extenso de la Tierra.
+
+Pregunta: ¿Qué es el ecuador terrestre?
+Respuesta: Es una línea imaginaria situada a igual distancia de los polos que divide la Tierra en hemisferio norte y hemisferio sur.
+
+Pregunta: ¿Qué es la latitud?
+Respuesta: Es la distancia angular de un punto al ecuador, medida hacia el norte o hacia el sur.
+
+Pregunta: ¿Qué es la longitud geográfica?
+Respuesta: Es la distancia angular de un punto respecto al meridiano de referencia, medida hacia el este o el oeste.
+
+Pregunta: ¿Qué es un mapa?
+Respuesta: Es una representación simplificada de un territorio o de otros datos espaciales, elaborada mediante una escala y símbolos.
+
+Pregunta: ¿Qué es el clima?
+Respuesta: Es el conjunto de condiciones atmosféricas habituales de una región, estudiadas durante periodos largos.
+
+Pregunta: ¿Qué diferencia hay entre clima y tiempo atmosférico?
+Respuesta: El tiempo describe las condiciones de la atmósfera en un momento o periodo corto; el clima describe patrones y promedios a largo plazo.
+
+Pregunta: ¿Qué es una democracia?
+Respuesta: Es una forma de organización política en la que el poder público se fundamenta en la participación de la ciudadanía, directamente o mediante representantes, dentro de reglas e instituciones.
+
+Pregunta: ¿Qué es una constitución?
+Respuesta: Es la norma jurídica fundamental de un Estado, que establece la organización del poder público y reconoce derechos y deberes.
+
+Pregunta: ¿Qué son los derechos humanos?
+Respuesta: Son derechos y libertades inherentes a todas las personas, sin discriminación, reconocidos en normas y acuerdos internacionales.
+
+Pregunta: ¿Qué es la historia?
+Respuesta: Es la disciplina que estudia las sociedades humanas del pasado mediante el análisis crítico de fuentes y evidencias.
+
+Pregunta: ¿Qué es una fuente histórica?
+Respuesta: Es un objeto, documento, imagen, testimonio o registro que aporta información para investigar el pasado.
+
+Pregunta: ¿Qué es la economía?
+Respuesta: Es la ciencia social que estudia cómo las personas y las sociedades producen, distribuyen y consumen bienes y servicios ante recursos limitados.
+
+Pregunta: ¿Qué es la oferta?
+Respuesta: En economía, la oferta es la cantidad de un bien o servicio que los productores están dispuestos y pueden vender a distintos precios durante un periodo.
+
+Pregunta: ¿Qué es la demanda?
+Respuesta: En economía, la demanda es la cantidad de un bien o servicio que los consumidores están dispuestos y pueden comprar a distintos precios durante un periodo.
+
+Pregunta: ¿Qué es un presupuesto?
+Respuesta: Es un plan que estima ingresos y gastos durante un periodo para organizar el uso del dinero o de otros recursos.
+
+Pregunta: ¿Qué es el ahorro?
+Respuesta: Es la parte de los ingresos que no se utiliza en el consumo inmediato y se reserva para necesidades u objetivos futuros.
+
+Pregunta: ¿Qué es la inflación?
+Respuesta: Es un aumento general y sostenido del nivel de precios de bienes y servicios durante un periodo, que reduce el poder adquisitivo del dinero.
+
+Pregunta: ¿Qué es el interés?
+Respuesta: Es el costo de utilizar dinero prestado o la compensación recibida por prestar o depositar dinero, normalmente expresado como una tasa.
+
+Pregunta: ¿Qué es la comunicación?
+Respuesta: Es el proceso de transmitir e interpretar información, ideas o sentimientos entre personas o sistemas mediante signos y canales.
+
+Pregunta: ¿Qué es la comunicación asertiva?
+Respuesta: Es expresar ideas, necesidades y límites de manera clara y respetuosa, escuchando también a los demás.
+
+Pregunta: ¿Qué es el pensamiento crítico?
+Respuesta: Es analizar información y argumentos de forma razonada, comprobar evidencias, reconocer supuestos y considerar explicaciones alternativas.
+
+Pregunta: ¿Cómo puedo comprobar si una información es fiable?
+Respuesta: Revisa quién la publica, la fecha, las pruebas que presenta y si otras fuentes independientes y confiables confirman los datos. Distingue hechos de opiniones.
+
+Pregunta: ¿Qué es una fuente primaria?
+Respuesta: Es un material producido directamente por participantes, testigos o instituciones del periodo o fenómeno que se estudia, como documentos originales o mediciones.
+
+Pregunta: ¿Qué es una fuente secundaria?
+Respuesta: Es un trabajo que analiza, interpreta o resume fuentes primarias y otros estudios, como muchos libros de historia y artículos de revisión.
+
+Pregunta: ¿Qué es un idioma?
+Respuesta: Es un sistema de comunicación compartido por una comunidad, con vocabulario y reglas que permiten construir e interpretar mensajes.
+
+Pregunta: ¿Qué es un sustantivo?
+Respuesta: Es una clase de palabra que puede nombrar personas, animales, lugares, objetos, ideas o sentimientos.
+
+Pregunta: ¿Qué es un verbo?
+Respuesta: Es una clase de palabra que expresa acciones, estados, procesos o acontecimientos y suele variar según persona, número, tiempo y modo.
+
+Pregunta: ¿Qué es un adjetivo?
+Respuesta: Es una palabra que normalmente expresa una cualidad o característica de un sustantivo y concuerda con él en género y número cuando corresponde.
+
+Pregunta: ¿Qué es un sinónimo?
+Respuesta: Es una palabra o expresión con significado igual o parecido al de otra en determinados contextos.
+
+Pregunta: ¿Qué es un antónimo?
+Respuesta: Es una palabra cuyo significado se opone al de otra, como alto y bajo en ciertos usos.
+
+Pregunta: ¿Qué es un párrafo?
+Respuesta: Es una unidad de un texto formada por una o varias oraciones relacionadas que desarrollan una idea o aspecto de un tema.
+
+Pregunta: ¿Qué es un resumen?
+Respuesta: Es una presentación breve de las ideas principales de un texto, conservando su sentido sin añadir información que no esté en la fuente.
+
+Pregunta: ¿Qué es una traducción?
+Respuesta: Es la transmisión del significado de un texto o mensaje de una lengua a otra, teniendo en cuenta el contexto y el uso natural del idioma.
+
+Pregunta: ¿Qué es un sistema de control de versiones?
+Respuesta: Es una herramienta que registra cambios en archivos a lo largo del tiempo y permite comparar versiones, recuperar estados anteriores y colaborar.
+
+Pregunta: ¿Qué es una rama en Git?
+Respuesta: Es una línea independiente de desarrollo que permite trabajar en cambios sin modificar directamente otra rama hasta que se integren.
+
+Pregunta: ¿Qué es un commit?
+Respuesta: Es un registro de cambios guardado en el historial de un repositorio Git, acompañado de un identificador y un mensaje descriptivo.
+
+Pregunta: ¿Qué es una prueba unitaria?
+Respuesta: Es una prueba automatizada que verifica una unidad pequeña de código, como una función o método, de forma aislada.
+
+Pregunta: ¿Qué es una prueba de integración?
+Respuesta: Es una prueba que comprueba que varios componentes funcionan correctamente cuando se conectan entre sí.
+
+Pregunta: ¿Qué es una excepción en Python?
+Respuesta: Es un evento que interrumpe el flujo normal de ejecución. Puede manejarse con bloques try y except para responder a errores previstos.
+
+Pregunta: ¿Qué es una lista en Python?
+Respuesta: Es una colección ordenada y mutable que permite almacenar varios elementos, incluso de distintos tipos.
+
+Pregunta: ¿Qué es un diccionario en Python?
+Respuesta: Es una estructura que almacena pares de clave y valor y permite recuperar valores mediante sus claves.
+
+Pregunta: ¿Qué es una tupla en Python?
+Respuesta: Es una colección ordenada e inmutable que puede contener varios elementos.
+
+Pregunta: ¿Qué es un conjunto en Python?
+Respuesta: Es una colección no ordenada de elementos únicos, útil para eliminar duplicados y realizar operaciones de conjuntos.
+
+Pregunta: ¿Qué es una clase en programación orientada a objetos?
+Respuesta: Es una definición que describe atributos y métodos que tendrán los objetos creados a partir de ella.
+
+Pregunta: ¿Qué es un objeto en programación?
+Respuesta: Es una instancia de una clase que contiene datos y puede ofrecer operaciones mediante sus métodos.
+
+Pregunta: ¿Qué es JSON?
+Respuesta: JSON es un formato de texto ligero para representar e intercambiar datos estructurados mediante objetos, arreglos, cadenas, números, valores booleanos y null.
+
+Pregunta: ¿Qué es una petición HTTP?
+Respuesta: Es un mensaje que un cliente envía a un servidor para solicitar una operación sobre un recurso, por ejemplo obtener o enviar datos.
+
+Pregunta: ¿Qué significa el código HTTP 404?
+Respuesta: Significa que el servidor no encontró el recurso solicitado, o que no desea indicar que existe.
+
+Pregunta: ¿Qué es el almacenamiento en la nube?
+Respuesta: Es un servicio que guarda datos en sistemas remotos accesibles a través de una red, normalmente Internet.
+
+Pregunta: ¿Qué es una dirección IP?
+Respuesta: Es un identificador numérico o lógico asignado a una interfaz de red para permitir la comunicación mediante el protocolo IP.
+
+Pregunta: ¿Qué es el DNS?
+Respuesta: El Sistema de Nombres de Dominio traduce nombres de dominio legibles, como ejemplo.com, a información necesaria para localizar servicios en Internet.
+
+Pregunta: ¿Qué es el cifrado?
+Respuesta: Es la transformación de información mediante un algoritmo y una clave para que solo quienes tengan la clave adecuada puedan recuperar el contenido legible.
+
+Pregunta: ¿Qué es la autenticación de dos factores?
+Respuesta: Es un método de acceso que exige dos pruebas distintas de identidad, por ejemplo una contraseña y una confirmación mediante una aplicación.
+
+Pregunta: ¿Qué es una actualización de software?
+Respuesta: Es una nueva versión o conjunto de cambios que puede corregir errores, mejorar funciones y solucionar vulnerabilidades.
+
+Pregunta: ¿Por qué debo actualizar mis aplicaciones?
+Respuesta: Las actualizaciones pueden corregir fallos y vulnerabilidades, mejorar compatibilidad y añadir funciones. Conviene instalarlas desde fuentes oficiales.
+
+Pregunta: ¿Qué es la accesibilidad digital?
+Respuesta: Es el diseño de sitios, aplicaciones y contenidos para que puedan ser utilizados por personas con distintas capacidades y necesidades.
+
+Pregunta: ¿Qué es una interfaz de usuario?
+Respuesta: Es la parte de un sistema con la que interactúa una persona, como botones, menús, textos, controles y pantallas.
+
+Pregunta: ¿Qué es la experiencia de usuario?
+Respuesta: Es la percepción global de una persona al utilizar un producto o servicio, incluida su facilidad de uso, utilidad y claridad.
+
+Pregunta: ¿Qué es un archivo de texto UTF-8?
+Respuesta: Es un archivo de texto codificado con UTF-8, una codificación Unicode capaz de representar caracteres de numerosos idiomas y símbolos.
+
+Pregunta: ¿Qué es una extensión de archivo?
+Respuesta: Es la parte final del nombre de un archivo, como .txt o .py, que suele indicar su formato o el programa asociado.
+
+Pregunta: ¿Qué es una licencia de software?
+Respuesta: Es un conjunto de condiciones legales que determina cómo puede utilizarse, modificarse y distribuirse un programa.
+
+Pregunta: ¿Qué significa código abierto?
+Respuesta: Se refiere a software cuyo código fuente está disponible bajo una licencia que permite estudiar, modificar y redistribuirlo según sus condiciones.
+
+Pregunta: ¿Qué es una licencia de datos?
+Respuesta: Es el conjunto de condiciones que indica cómo se pueden usar, copiar, adaptar o compartir determinados datos.
+
+Pregunta: ¿Qué es un sesgo en inteligencia artificial?
+Respuesta: Es una tendencia sistemática en los datos, el diseño o los resultados de un sistema que puede producir errores o un trato desigual entre grupos o situaciones.
+
+Pregunta: ¿Qué es una alucinación de un modelo de lenguaje?
+Respuesta: Es una respuesta generada que parece convincente, pero contiene datos inventados, incorrectos o no respaldados por la información disponible.
+
+Pregunta: ¿Qué es un contexto en un modelo de lenguaje?
+Respuesta: Es el conjunto de texto o información que el modelo puede tener en cuenta al generar una respuesta en una interacción.
+
+Pregunta: ¿Qué es un token en inteligencia artificial?
+Respuesta: Es una unidad de texto que un modelo procesa. Puede representar una palabra, parte de una palabra, un carácter o, en algunos sistemas, un byte.
+
+Pregunta: ¿Qué es un parámetro de una red neuronal?
+Respuesta: Es un valor ajustable, como un peso o sesgo, que el modelo modifica durante el entrenamiento para aprender patrones de los datos.
+
+Pregunta: ¿Qué es una función de pérdida?
+Respuesta: Es una función matemática que mide el error entre las predicciones de un modelo y los objetivos esperados durante el entrenamiento.
+
+Pregunta: ¿Qué es una época de entrenamiento?
+Respuesta: Es una pasada completa por todos los ejemplos del conjunto de entrenamiento, aunque algunos métodos pueden muestrear los datos de otras maneras.
+
+Pregunta: ¿Qué es el sobreajuste?
+Respuesta: Es cuando un modelo aprende demasiado los detalles del conjunto de entrenamiento y pierde capacidad para generalizar a datos nuevos.
+
+Pregunta: ¿Cómo se puede reducir el sobreajuste?
+Respuesta: Se pueden usar más datos variados, validación, regularización, aumento de datos adecuado, modelos menos complejos o detener el entrenamiento a tiempo.
+
+Pregunta: ¿Qué es un conjunto de validación?
+Respuesta: Es un grupo de datos separado del entrenamiento que se utiliza para evaluar el modelo durante el desarrollo y tomar decisiones sobre su configuración.
+
+Pregunta: ¿Qué es un conjunto de prueba?
+Respuesta: Es un conjunto de datos reservado para una evaluación final y debe mantenerse separado del entrenamiento y de las decisiones repetidas de ajuste.
+
+Pregunta: ¿Qué es la generalización en aprendizaje automático?
+Respuesta: Es la capacidad de un modelo para funcionar bien con ejemplos nuevos que no utilizó durante el entrenamiento.
+
+Pregunta: ¿Qué es un hiperparámetro?
+Respuesta: Es una configuración elegida por quien desarrolla el modelo, como la tasa de aprendizaje, el tamaño del lote o el número de capas.
+
+Pregunta: ¿Qué es una tasa de aprendizaje?
+Respuesta: Es un hiperparámetro que controla el tamaño de los cambios que el optimizador aplica a los parámetros del modelo durante el entrenamiento.
+
+Pregunta: ¿Qué es un lote o batch?
+Respuesta: Es un grupo de ejemplos que se procesa conjuntamente para calcular una actualización o una estimación del gradiente durante el entrenamiento.
+
+Pregunta: ¿Qué es una GPU en el entrenamiento de IA?
+Respuesta: Una GPU puede acelerar operaciones paralelas de álgebra lineal utilizadas por redes neuronales, aunque el rendimiento depende del modelo, la memoria y el hardware.
+
+Pregunta: ¿Qué es la cuantización de un modelo?
+Respuesta: Es una técnica que representa los parámetros o cálculos con menor precisión numérica para reducir memoria y, en algunos casos, mejorar la velocidad.
+
+Pregunta: ¿Qué es la inferencia de una IA?
+Respuesta: Es la etapa en la que un modelo ya entrenado procesa una entrada y produce una predicción o respuesta.
+
+Pregunta: ¿Qué diferencia hay entre entrenamiento e inferencia?
+Respuesta: En el entrenamiento se ajustan los parámetros del modelo con datos; en la inferencia se utiliza el modelo ya ajustado para producir resultados.
+
+Pregunta: ¿Qué debe hacer NEXUS AI ante una pregunta médica?
+Respuesta: Debe ofrecer información general y prudente, no presentar una respuesta como diagnóstico y recomendar acudir a un profesional de salud para decisiones personales.
+
+Pregunta: ¿Qué debe hacer NEXUS AI ante una pregunta legal?
+Respuesta: Debe explicar conceptos generales, indicar que las leyes dependen del país y evitar presentar su respuesta como asesoramiento legal personalizado.
+
+Pregunta: ¿Qué debe hacer NEXUS AI si le piden información reciente?
+Respuesta: Debe reconocer que sus datos de entrenamiento pueden estar desactualizados y, si dispone de una herramienta de consulta, verificar la información en fuentes actuales.
+
+Pregunta: ¿Cómo debe NEXUS AI proteger la privacidad?
+Respuesta: Debe evitar solicitar datos personales innecesarios, no revelar información privada y recomendar que no se compartan contraseñas, códigos ni documentos sensibles.
+
+Pregunta: ¿Cómo debe NEXUS AI explicar un tema difícil?
+Respuesta: Debe dividirlo en pasos, definir los términos importantes, utilizar un ejemplo sencillo y comprobar si la explicación responde a la pregunta.
+
+Pregunta: ¿Cómo debe NEXUS AI responder a una petición de resumen?
+Respuesta: Debe identificar las ideas principales, conservar el significado del texto original y no añadir afirmaciones que la fuente no contiene.
+
+Pregunta: ¿Cómo debe NEXUS AI responder si encuentra información contradictoria?
+Respuesta: Debe señalar la contradicción, explicar qué datos están respaldados y evitar elegir una versión sin evidencia suficiente.
+
+Pregunta: ¿Qué es una cita o referencia?
+Respuesta: Es una indicación que permite identificar la fuente de una afirmación, idea o fragmento utilizado en un trabajo.
+
+Pregunta: ¿Por qué es importante citar las fuentes?
+Respuesta: Porque permite comprobar la información, reconocer el trabajo de otras personas y distinguir las ideas propias de las ajenas.
+
+Pregunta: ¿Qué es el plagio?
+Respuesta: Es presentar como propio el trabajo o las ideas de otra persona sin el reconocimiento adecuado o infringiendo las condiciones aplicables.
+
+Pregunta: ¿Qué es la creatividad?
+Respuesta: Es la capacidad de generar ideas, enfoques o soluciones originales y útiles combinando conocimientos, experiencias e imaginación.
+
+Pregunta: ¿Qué es resolver un problema?
+Respuesta: Es identificar una dificultad, comprender sus causas, proponer alternativas, elegir una solución y comprobar si funciona.
+
+Pregunta: ¿Qué es el trabajo en equipo?
+Respuesta: Es la colaboración de varias personas que coordinan sus habilidades y esfuerzos para alcanzar un objetivo común.
+
+Pregunta: ¿Qué es la responsabilidad?
+Respuesta: Es cumplir los compromisos, reconocer las consecuencias de las decisiones y actuar teniendo en cuenta los deberes propios y los demás.
+
+Pregunta: ¿Qué es la empatía?
+Respuesta: Es la capacidad de comprender las perspectivas y emociones de otras personas sin asumir que todas las personas sienten o piensan igual.
+
+Pregunta: ¿Qué es un objetivo SMART?
+Respuesta: Es un objetivo formulado para ser específico, medible, alcanzable, relevante y definido en el tiempo.
+
+Pregunta: ¿Cómo puedo aprender un tema nuevo?
+Respuesta: Empieza por los conceptos básicos, estudia ejemplos, practica con ejercicios, explica lo aprendido con tus propias palabras y repasa después de varios días.
+
+Pregunta: ¿Qué es el aprendizaje activo?
+Respuesta: Es una forma de estudiar que exige recuperar información, resolver problemas, explicar conceptos o aplicarlos, en lugar de limitarse a leer pasivamente.
+
+Pregunta: ¿Qué es una hipótesis científica?
+Respuesta: Es una explicación provisional y comprobable que puede contrastarse mediante observaciones o experimentos.
+
+Pregunta: ¿Qué es un experimento?
+Respuesta: Es un procedimiento planificado para observar un fenómeno o poner a prueba una hipótesis bajo condiciones controladas cuando es posible.
+
+Pregunta: ¿Qué es una teoría científica?
+Respuesta: Es una explicación amplia y bien respaldada por evidencias que integra observaciones, resultados y principios para explicar fenómenos naturales.
+
+Pregunta: ¿Qué es una unidad de medida?
+Respuesta: Es una cantidad definida y acordada que sirve como referencia para medir una magnitud física.
+
+Pregunta: ¿Qué es el Sistema Internacional de Unidades?
+Respuesta: Es el sistema internacionalmente acordado de unidades de medida, que incluye el metro, kilogramo, segundo, amperio, kelvin, mol y candela como unidades básicas.
+
+Pregunta: ¿Qué es una fuente de energía?
+Respuesta: Es un recurso o fenómeno del que puede obtenerse energía para realizar procesos, como el Sol, el viento, el agua en movimiento o los combustibles.
+
+Pregunta: ¿Qué es la energía solar?
+Respuesta: Es la energía procedente de la radiación del Sol, que puede transformarse en electricidad mediante paneles fotovoltaicos o utilizarse como calor.
+
+Pregunta: ¿Qué es la energía eólica?
+Respuesta: Es la energía obtenida del movimiento del aire y convertida, por ejemplo, en electricidad mediante aerogeneradores.
+
+Pregunta: ¿Qué es la energía hidroeléctrica?
+Respuesta: Es la electricidad producida aprovechando la energía del agua en movimiento o en caída, normalmente mediante turbinas y generadores.
+
+Pregunta: ¿Qué es la cadena alimentaria?
+Respuesta: Es una representación de las relaciones de alimentación mediante las que la materia y la energía pasan entre organismos de un ecosistema.
+
+Pregunta: ¿Qué es un productor en un ecosistema?
+Respuesta: Es un organismo, como una planta o un alga, que produce materia orgánica a partir de sustancias inorgánicas utilizando una fuente de energía.
+
+Pregunta: ¿Qué es un consumidor en un ecosistema?
+Respuesta: Es un organismo que obtiene energía y materia alimentándose de otros organismos o de materia orgánica.
+
+Pregunta: ¿Qué es un descomponedor?
+Respuesta: Es un organismo, como ciertos hongos y bacterias, que descompone materia orgánica y contribuye al reciclaje de nutrientes.
+
+Pregunta: ¿Qué es la adaptación biológica?
+Respuesta: Es una característica heredable que aumenta la capacidad de supervivencia o reproducción de un organismo en un ambiente determinado a lo largo de generaciones.
+
+Pregunta: ¿Qué es la evolución biológica?
+Respuesta: Es el cambio de las características hereditarias de las poblaciones a través de generaciones. Incluye procesos como selección natural, mutación, deriva genética y flujo génico.
+
+Pregunta: ¿Qué es la selección natural?
+Respuesta: Es un proceso por el que las características heredables que favorecen la reproducción en un ambiente tienden a hacerse más comunes en una población con el paso de generaciones.
+
+Pregunta: ¿Qué es un microorganismo?
+Respuesta: Es un organismo o entidad biológica de tamaño microscópico, como muchas bacterias, arqueas, protozoos y hongos microscópicos.
+
+Pregunta: ¿Qué es una vacuna?
+Respuesta: Es una preparación que entrena al sistema inmunitario para reconocer un agente infeccioso o una parte de él y ayudar a prevenir la enfermedad.
+
+Pregunta: ¿Qué es el sistema inmunitario?
+Respuesta: Es el conjunto de células, tejidos y órganos que protege al organismo frente a agentes extraños y ayuda a reconocer amenazas.
+
+Pregunta: ¿Qué es la nutrición equilibrada?
+Respuesta: Es una alimentación variada y suficiente que aporta energía y nutrientes necesarios, adaptada a la edad, actividad, cultura y necesidades de cada persona.
+
+Pregunta: ¿Por qué es importante dormir?
+Respuesta: El sueño contribuye al funcionamiento del cerebro, la memoria, el estado de ánimo y numerosos procesos de mantenimiento del organismo.
+
+Pregunta: ¿Por qué es importante la actividad física?
+Respuesta: La actividad física regular favorece la salud cardiovascular, muscular, ósea y mental. Conviene elegir actividades adecuadas a la edad y las capacidades de cada persona.
+
+Pregunta: ¿Qué es la higiene?
+Respuesta: Es el conjunto de hábitos y prácticas que ayudan a mantener la limpieza y reducir la propagación de agentes que pueden causar enfermedades.
+
+Pregunta: ¿Qué debo hacer ante una emergencia?
+Respuesta: Mantén la calma, aléjate del peligro si puedes hacerlo sin riesgo y contacta con los servicios de emergencia locales. Sigue las instrucciones de personal capacitado.
+
+Pregunta: ¿Qué es la prevención?
+Respuesta: Es el conjunto de acciones que buscan evitar un problema o reducir su probabilidad y sus consecuencias.
+
+Pregunta: ¿Qué es una meta a corto plazo?
+Respuesta: Es un objetivo que puede alcanzarse en un periodo relativamente breve mediante pasos concretos y realistas.
+
+Pregunta: ¿Qué es la perseverancia?
+Respuesta: Es mantener el esfuerzo hacia un objetivo a pesar de las dificultades, adaptando el plan cuando sea necesario.
