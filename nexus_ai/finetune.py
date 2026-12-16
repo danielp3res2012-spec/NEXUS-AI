@@ -118,12 +118,6 @@ def main():
         torch.cuda.manual_seed_all(args.seed)
 
     tokenizer = ByteTokenizer()
-    examples, dataset_hash = load_jsonl(args.data, tokenizer, block_size=4096)
-    split = max(1, int(len(examples) * 0.9))
-    if split == len(examples):
-        split -= 1
-    train_examples, val_examples = examples[:split], examples[split:]
-
     try:
         checkpoint = torch.load(args.init_from, map_location="cpu", weights_only=True)
     except TypeError as exc:
