@@ -30,6 +30,7 @@ class NexusLocalModel(context: Context, private val onState: (String) -> Unit) {
                 return@execute
             }
             var candidate: Engine? = null
+            var initialized = false
             try {
                 if (!modelFile.isFile || modelFile.length() < 600_000_000L) {
                     onState("No se encontró el archivo completo del modelo local.")
@@ -44,6 +45,7 @@ class NexusLocalModel(context: Context, private val onState: (String) -> Unit) {
                     )
                 )
                 candidate.initialize()
+                initialized = true
                 val chat = candidate.createConversation(
                     ConversationConfig(
                         systemInstruction = Contents.of(
@@ -58,7 +60,9 @@ class NexusLocalModel(context: Context, private val onState: (String) -> Unit) {
                 ready = true
                 onState("Modelo local listo.")
             } catch (e: Exception) {
-                try { candidate?.close() } catch (_: Exception) {}
+                if (initialized) {
+                    try { candidate?.close() } catch (_: Exception) {}
+                }
                 onState("No se pudo cargar el modelo local: " + (e.message ?: "error del motor"))
             }
         }
