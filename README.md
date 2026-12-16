@@ -118,3 +118,14 @@ La arquitectura y los requisitos para una futura app están documentados en [doc
 ## Uso responsable
 
 El modelo puede inventar información o reproducir sesgos. No debe utilizarse como autoridad médica, legal o financiera. Revisa los datos y sus licencias antes de entrenar.
+
+
+## Auditar el archivo antes de entrenar
+
+Puedes comprobar el tamaño, la cantidad de párrafos repetidos y la codificación sin imprimir el contenido privado:
+
+```bash
+python -m nexus_ai.inspect_data --data data/entrenamiento.txt --block-size 128
+```
+
+El informe no garantiza que el corpus sea correcto ni que tenga calidad suficiente. Úsalo como revisión inicial; verifica manualmente las fuentes, los permisos y la separación entre entrenamiento y evaluación.
