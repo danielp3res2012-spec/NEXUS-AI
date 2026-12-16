@@ -23,6 +23,7 @@ La URL configurada en la aplicación debe ser HTTPS y aceptar:
 - Método: POST
 - Cabecera: Content-Type: application/json
 - Cuerpo: {"message":"texto del usuario","language":"es"}
+- Cabecera adicional: Authorization: Bearer TOKEN_DEL_CLIENTE
 - Respuesta: {"response":"texto generado"}
 
 El servidor debe autenticar y limitar las solicitudes para impedir abuso. Debe proteger la clave del proveedor en variables de entorno o secretos del hosting. No se debe distribuir una clave privada dentro de la APK.
