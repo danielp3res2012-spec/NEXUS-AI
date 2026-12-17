@@ -10,15 +10,15 @@ class AndroidBridgeContractTests(unittest.TestCase):
     def test_every_javascript_bridge_call_has_a_kotlin_method(self):
         html = (ROOT / "app/src/main/assets/index.html").read_text(encoding="utf-8")
         kotlin = (ROOT / "app/src/main/java/ai/nexus/mobile/MainActivity.kt").read_text(encoding="utf-8")
-        calls = set(re.findall(r"NexusAndroid\\.([A-Za-z_$][\\w$]*)\\s*\\(", html))
-        methods = set(re.findall(r"fun\\s+([A-Za-z_$][\\w$]*)\\s*\\(", kotlin))
+        calls = set(re.findall(r"NexusAndroid\.([A-Za-z_$][\w$]*)\s*\(", html))
+        methods = set(re.findall(r"fun\s+([A-Za-z_$][\w$]*)\s*\(", kotlin))
         missing = sorted(calls - methods)
         self.assertEqual([], missing, f"HTML calls missing Kotlin bridge methods: {missing}")
 
     def test_background_service_controls_are_exposed(self):
         kotlin = (ROOT / "app/src/main/java/ai/nexus/mobile/MainActivity.kt").read_text(encoding="utf-8")
         for method in ("startBackgroundService", "stopBackgroundService", "isBackgroundServiceActive"):
-            self.assertRegex(kotlin, rf"@JavascriptInterface\\s+fun\\s+{method}\\s*\\(")
+            self.assertRegex(kotlin, rf"@JavascriptInterface\s+fun\s+{method}\s*\(")
 
     def test_local_and_anonymous_cloud_modes_are_explicitly_available(self):
         html = (ROOT / "app/src/main/assets/index.html").read_text(encoding="utf-8")
