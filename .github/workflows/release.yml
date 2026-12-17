@@ -52,10 +52,10 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
             VERSION_NAME="${GITHUB_REF_NAME#v}"
           else
-            VERSION_NAME="0.2.${GITHUB_RUN_NUMBER}"
+            VERSION_NAME="0.3.${GITHUB_RUN_NUMBER}"
           fi
           echo "NEXUS_VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
-          echo "NEXUS_VERSION_CODE=$((GITHUB_RUN_NUMBER + 1))" >> "$GITHUB_ENV"
+          echo "NEXUS_VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
           echo "NEXUS_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
           echo "NEXUS_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
           echo "NEXUS_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
