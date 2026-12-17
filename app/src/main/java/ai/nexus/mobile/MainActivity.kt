@@ -93,10 +93,121 @@ class MainActivity : Activity() {
         }
         downloadReceiverRegistered = true
         if (savedInstanceState == null) {
-            webView.loadUrl("file:///android_asset/index.html")
+            loadNexusWebApp()
         } else {
             webView.restoreState(savedInstanceState)
         }
+        syncNexusWebAppFromGitHub()
+    }
+
+    // The HTML/JS layer can update independently from the installed APK.
+    // Cached files stay inside the app sandbox; bundled assets remain the offline fallback.
+    private fun webUpdateDirectory(): File = File(filesDir, "web-update")
+
+    private fun loadNexusWebApp() {
+        val directory = webUpdateDirectory()
+        val index = File(directory, "index.html")
+        val training = File(directory, "entrenamiento.txt")
+        if (index.isFile && training.isFile && index.length() > 1000L) {
+            webView.loadUrl(Uri.fromFile(index).toString())
+        } else {
+            webView.loadUrl("file:///android_asset/index.html")
+        }
+    }
+
+    private fun sha256Of(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().buffered().use { input ->
+            val buffer = ByteArray(32 * 1024)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    private fun downloadWebAsset(path: String, destination: File, maxBytes: Long) {
+        val allowed = setOf("index.html", "entrenamiento.txt")
+        if (path !in allowed) throw IllegalArgumentException("Recurso web no permitido.")
+        val address = "https://raw.githubusercontent.com/danielp3res2012-spec/NEXUS-AI/main/app/src/main/assets/$path"
+        val connection = (URL(address).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 15000
+            readTimeout = 30000
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", "NEXUS-AI-Android")
+            setRequestProperty("Cache-Control", "no-cache")
+        }
+        try {
+            val code = connection.responseCode
+            if (code != HttpURLConnection.HTTP_OK) {
+                throw IllegalStateException("GitHub respondió HTTP $code al actualizar $path.")
+            }
+            val temp = File(destination.parentFile, destination.name + ".download")
+            temp.delete()
+            connection.inputStream.buffered().use { input ->
+                temp.outputStream().buffered().use { output ->
+                    val buffer = ByteArray(16 * 1024)
+                    var total = 0L
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        if (total > maxBytes) throw IllegalStateException("El recurso $path supera el tamaño permitido.")
+                        output.write(buffer, 0, count)
+                    }
+                    output.flush()
+                }
+            }
+            if (!temp.isFile || temp.length() == 0L) {
+                temp.delete()
+                throw IllegalStateException("GitHub devolvió vacío: $path.")
+            }
+            if (destination.isFile && sha256Of(destination) == sha256Of(temp)) {
+                temp.delete()
+            } else {
+                if (destination.exists() && !destination.delete()) {
+                    temp.delete()
+                    throw IllegalStateException("No se pudo reemplazar $path.")
+                }
+                if (!temp.renameTo(destination)) {
+                    temp.delete()
+                    throw IllegalStateException("No se pudo guardar $path.")
+                }
+            }
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun syncNexusWebAppFromGitHub() {
+        Thread {
+            try {
+                val directory = webUpdateDirectory()
+                if (!directory.exists() && !directory.mkdirs()) {
+                    throw IllegalStateException("No se pudo crear el almacenamiento de actualizaciones.")
+                }
+                val index = File(directory, "index.html")
+                val training = File(directory, "entrenamiento.txt")
+                val beforeIndex = if (index.isFile) sha256Of(index) else ""
+                val beforeTraining = if (training.isFile) sha256Of(training) else ""
+                // Download both files before loading either, so the UI and its knowledge base stay in sync.
+                downloadWebAsset("index.html", index, 2_000_000L)
+                downloadWebAsset("entrenamiento.txt", training, 10_000_000L)
+                val changed = beforeIndex != sha256Of(index) || beforeTraining != sha256Of(training)
+                if (changed && !isFinishing) {
+                    runOnUiThread {
+                        if (!isFinishing && index.isFile && training.isFile) {
+                            loadNexusWebApp()
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+                // Keep the last known-good cached version or bundled assets when offline.
+            }
+        }.start()
     }
 
     private fun tryInstallDownloadedUpdate() {
