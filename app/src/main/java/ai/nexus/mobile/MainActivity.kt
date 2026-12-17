@@ -44,6 +44,9 @@ class MainActivity : Activity() {
     companion object {
         private const val SHIZUKU_REQUEST_CODE = 4107
         private const val NOTIFICATION_REQUEST_CODE = 4108
+        private const val IMPORT_MODEL_REQUEST_CODE = 4111
+        private const val MODEL_SHA256 = "c5f39b4191926786c3e6668b62af4d6eb15248dfc7a5348252a9b406f33f2108"
+        private const val MODEL_URL = "https://huggingface.co/litert-community/Qwen3-0.6B/resolve/main/Qwen3-0.6B.litertlm"
     }
 
     private val shizukuPermissionListener = Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
@@ -156,7 +159,7 @@ class MainActivity : Activity() {
                     }
                 }
                 val hash = digest.digest().joinToString("") { "%02x".format(it) }
-                if (hash != "c5f39b4191926786c3e6668b62af4d6eb15248dfc7a5348252a9b406f33f2108") {
+                if (hash != MODEL_SHA256) {
                     file.delete()
                     throw IllegalStateException("La verificación SHA-256 falló; se eliminó el archivo incompleto.")
                 }
@@ -376,6 +379,28 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun downloadLocalModel(): String = startLocalModelDownload()
+
+        @JavascriptInterface
+        fun downloadLocalModelWithAdm(): String {
+            return try {
+                runOnUiThread {
+                    val message = startLocalModelDownloadWithAdm()
+                    webView.evaluateJavascript("window.nexusLocalModelStatus(" + JSONObject.quote(message) + ");", null)
+                }
+                "Abriendo opciones de descarga para ADM."
+            } catch (_: Exception) { "No se pudo abrir ADM." }
+        }
+
+        @JavascriptInterface
+        fun importLocalModel(): String {
+            return try {
+                runOnUiThread {
+                    val message = chooseDownloadedModel()
+                    webView.evaluateJavascript("window.nexusLocalModelStatus(" + JSONObject.quote(message) + ");", null)
+                }
+                "Abriendo el selector de archivos."
+            } catch (_: Exception) { "No se pudo abrir el selector de archivos." }
+        }
 
         @JavascriptInterface
         fun loadLocalModel(): String {
