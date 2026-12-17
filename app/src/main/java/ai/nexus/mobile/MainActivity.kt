@@ -572,33 +572,33 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun requestOnlineAI(endpoint: String, token: String, message: String, requestId: String): String {
-            if (endpoint.length > 500 || token.isBlank() || token.length > 500 ||
+        fun requestOnlineAI(modelName: String, token: String, message: String, requestId: String): String {
+            val allowedModels = setOf("gemini-3.5-flash-lite", "gemini-3.8-flash")
+            if (modelName !in allowedModels || token.isBlank() || token.length > 500 ||
                 message.isBlank() || message.length > 4000 || requestId.length > 80
-            ) return "Solicitud online no válida."
-            val uri = try { Uri.parse(endpoint) } catch (_: Exception) { return "URL no válida." }
-            if (uri.scheme != "https" || uri.host.isNullOrBlank() || uri.userInfo != null) {
-                return "La URL debe ser HTTPS y no contener credenciales."
-            }
+            ) return "Solicitud Gemini no válida. Comprueba el modelo y la clave API."
             Thread {
                 var connection: HttpURLConnection? = null
                 try {
-                    connection = (URL(endpoint).openConnection() as HttpURLConnection).apply {
+                    val address = "https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent"
+                    connection = (URL(address).openConnection() as HttpURLConnection).apply {
                         requestMethod = "POST"
                         connectTimeout = 20000
-                        readTimeout = 60000
+                        readTimeout = 90000
                         doOutput = true
-                        setRequestProperty("Authorization", "Bearer $token")
+                        setRequestProperty("x-goog-api-key", token)
                         setRequestProperty("Content-Type", "application/json; charset=utf-8")
                         setRequestProperty("Accept", "application/json")
                     }
                     val body = JSONObject()
-                        .put("model", "gpt-4o-mini")
-                        .put("messages", JSONArray().put(
-                            JSONObject().put("role", "user").put("content", message)
+                        .put("contents", JSONArray().put(
+                            JSONObject().put("role", "user").put(
+                                "parts", JSONArray().put(JSONObject().put("text", message))
+                            )
                         ))
-                        .put("temperature", 0.7)
-                        .put("max_tokens", 1200)
+                        .put("generationConfig", JSONObject()
+                            .put("temperature", 0.7)
+                            .put("maxOutputTokens", 1200))
                         .toString()
                     connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
                     val code = connection.responseCode
@@ -606,12 +606,24 @@ class MainActivity : Activity() {
                     val raw = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
                     if (code !in 200..299) {
                         val detail = try { JSONObject(raw).optJSONObject("error")?.optString("message") } catch (_: Exception) { null }
-                        throw IllegalStateException(detail?.take(240)?.takeIf { it.isNotBlank() } ?: "El servicio respondió HTTP $code.")
+                        throw IllegalStateException(detail?.take(240)?.takeIf { it.isNotBlank() } ?: "Gemini respondió HTTP $code.")
                     }
                     val json = JSONObject(raw)
-                    val answer = json.optJSONArray("choices")?.optJSONObject(0)
-                        ?.optJSONObject("message")?.optString("content").orEmpty()
-                    if (answer.isBlank()) throw IllegalStateException("El servicio no devolvió texto.")
+                    val parts = json.optJSONArray("candidates")?.optJSONObject(0)
+                        ?.optJSONObject("content")?.optJSONArray("parts")
+                    val answer = buildString {
+                        if (parts != null) {
+                            for (i in 0 until parts.length()) {
+                                val part = parts.optJSONObject(i)
+                                val text = part?.optString("text").orEmpty()
+                                if (text.isNotBlank()) {
+                                    if (isNotEmpty()) append("\n")
+                                    append(text)
+                                }
+                            }
+                        }
+                    }
+                    if (answer.isBlank()) throw IllegalStateException("Gemini no devolvió texto. Puede que la respuesta se haya bloqueado por seguridad.")
                     runOnUiThread {
                         webView.evaluateJavascript(
                             "window.nexusOnlineReply(" + JSONObject.quote(requestId) + "," +
@@ -621,8 +633,8 @@ class MainActivity : Activity() {
                 } catch (e: Exception) {
                     runOnUiThread {
                         webView.evaluateJavascript(
-                            "window.nexusOnlineReply(" + JSONObject.quote(requestId) + ",\"\","
-                                + JSONObject.quote(e.message ?: "No se pudo conectar al servicio online.") + ");", null
+                            "window.nexusOnlineReply(" + JSONObject.quote(requestId) + ",\"\"," +
+                                JSONObject.quote(e.message ?: "No se pudo conectar con Gemini.") + ");", null
                         )
                     }
                 } finally {
