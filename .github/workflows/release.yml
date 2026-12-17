@@ -2,8 +2,6 @@ name: NEXUS AI signed Android release
 
 on:
   push:
-    branches:
-      - main
     tags:
       - 'v*'
   workflow_dispatch:
