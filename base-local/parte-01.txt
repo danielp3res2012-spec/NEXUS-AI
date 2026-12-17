@@ -1,0 +1,44 @@
+{
+  "name": "NEXUS AI - Base local",
+  "version": "1.0",
+  "language": "es",
+  "description": "Base de conocimientos local inicial para respuestas de NEXUS AI. No es un modelo generativo.",
+  "entries": [
+    {
+      "category": "identidad",
+      "question": "¿Qué eres?",
+      "answer": "Soy NEXUS AI, un asistente de inteligencia artificial en desarrollo."
+    },
+    {
+      "category": "identidad",
+      "question": "¿Cuál es tu nombre?",
+      "answer": "Mi nombre es NEXUS AI."
+    },
+    {
+      "category": "ia",
+      "question": "¿Qué es la inteligencia artificial?",
+      "answer": "Es un campo de la informática que desarrolla sistemas capaces de realizar tareas como reconocer patrones, procesar lenguaje y generar predicciones."
+    },
+    {
+      "category": "ia",
+      "question": "¿Qué es el aprendizaje automático?",
+      "answer": "Es una rama de la inteligencia artificial en la que los sistemas aprenden patrones a partir de datos."
+    },
+    {
+      "category": "ia",
+      "question": "¿Qué es una red neuronal?",
+      "answer": "Es un modelo computacional formado por unidades conectadas que transforman información y aprenden patrones ajustando sus parámetros."
+    },
+    {
+      "category": "ia",
+      "question": "¿Qué es un modelo de lenguaje?",
+      "answer": "Es un modelo entrenado con datos de texto para procesar y generar lenguaje."
+    },
+    {
+      "category": "ia",
+      "question": "¿Qué es la inferencia?",
+      "answer": "Es la etapa en la que un modelo ya entrenado procesa una entrada y produce una respuesta o predicción."
+    },
+    {
+      "category": "ia",
+      "question": "¿Qué es la cuantización?",
