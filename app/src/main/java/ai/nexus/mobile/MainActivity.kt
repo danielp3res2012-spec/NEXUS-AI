@@ -590,6 +590,7 @@ class MainActivity : Activity() {
                         setRequestProperty("Authorization", "Bearer free")
                         setRequestProperty("Content-Type", "application/json; charset=utf-8")
                         setRequestProperty("Accept", "application/json")
+                        setRequestProperty("Cache-Control", "no-cache")
                     }
                     val body = JSONObject()
                         .put("model", modelName)
