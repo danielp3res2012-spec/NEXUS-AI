@@ -587,6 +587,7 @@ class MainActivity : Activity() {
                         readTimeout = 90000
                         doOutput = true
                         setRequestProperty("User-Agent", "NEXUS-AI-Android")
+                        setRequestProperty("Authorization", "Bearer free")
                         setRequestProperty("Content-Type", "application/json; charset=utf-8")
                         setRequestProperty("Accept", "application/json")
                     }
