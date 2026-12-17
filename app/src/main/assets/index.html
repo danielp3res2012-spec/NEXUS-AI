@@ -15,7 +15,9 @@
 <p id="access-status">Accesibilidad: desactivada. Android exige que la actives manualmente.</p>
 <div class="access-row"><button id="access-enable" type="button">Configurar accesibilidad</button><button id="access-read" type="button">Analizar pantalla</button></div>
 <div class="access-row"><input id="access-target" maxlength="120" placeholder="Texto exacto o parcial del botón"><button id="access-click" type="button">Pulsar elemento</button></div>
-<p>Solo lee etiquetas que Android expone mediante accesibilidad. No graba la pantalla ni funciona en contenido protegido o superficies que ocultan sus controles.</p>
+<p>Lee etiquetas que Android expone mediante accesibilidad. Muchos juegos no muestran sus gráficos a este servicio; para esos casos hará falta captura visual autorizada. El análisis no ejecuta acciones de juego por sí solo.</p>
+<div class="access-row"><button id="game-analysis-start" type="button">Iniciar análisis continuo</button><button id="game-analysis-stop" type="button" disabled>Pausar análisis</button></div>
+<p id="game-analysis-status" aria-live="polite">Análisis de juego apagado. Al activarlo, NEXUS revisará el texto accesible cada 5 segundos. Si eliges análisis online, ese texto se enviará al proveedor de IA.</p>
 </section>
 <main class="chat" id="chat"><div class="msg bot"><div class="meta">NEXUS</div>Hola. Puedo responder con mi base local y abrir aplicaciones instaladas cuando me lo pidas. Prueba: «abre YouTube» o «muestra mis aplicaciones».</div></main>
 <div class="hint">La apertura de apps funciona sin Internet. NEXUS no controla automáticamente los controles internos de los juegos.</div>
@@ -86,6 +88,51 @@ document.getElementById('access-click').addEventListener('click',()=>{
  try{add(NexusAndroid.clickVisibleText(target),'bot');}
  catch(e){add('No se pudo enviar la acción.','bot');}
 });
+let gameAnalysisTimer=null,gameAnalysisBusy=false,lastGameSnapshot='';
+function stopGameAnalysis(){
+ if(gameAnalysisTimer!==null){clearInterval(gameAnalysisTimer);gameAnalysisTimer=null;}
+ document.getElementById('game-analysis-start').disabled=false;
+ document.getElementById('game-analysis-stop').disabled=true;
+ document.getElementById('game-analysis-status').textContent='Análisis de juego pausado.';
+}
+async function analyzeGameSnapshot(){
+ if(gameAnalysisBusy)return;
+ gameAnalysisBusy=true;
+ try{
+  const raw=NexusAndroid.readVisibleScreen();
+  if(typeof raw!=='string'||raw.startsWith('El servicio de accesibilidad')||raw.startsWith('Android no proporcionó'))throw Error(raw||'No se pudo leer la pantalla.');
+  const snapshot=raw.length>7000?raw.slice(0,7000):raw;
+  if(snapshot===lastGameSnapshot)return;
+  lastGameSnapshot=snapshot;
+  document.getElementById('game-analysis-status').textContent='Pantalla leída. Preparando análisis…';
+  if(modeControl.value==='online'||modeControl.value==='auto'){
+   const prompt='Actúa como analista de videojuegos. Analiza únicamente el texto accesible de pantalla siguiente. Identifica el juego si hay indicios, el estado/objetivo visible y consejos prudentes. No inventes datos ni afirmes ver gráficos que no aparecen. Si el texto no basta, dilo. No ejecutes acciones. Texto de pantalla:\\n'+snapshot;
+   const answer=await onlineAnswer(prompt);
+   add('Análisis del juego:\\n'+answer,'bot');
+   document.getElementById('game-analysis-status').textContent='Último análisis completado. Próxima lectura en unos segundos.';
+  }else{
+   document.getElementById('game-analysis-status').textContent='Texto de pantalla actualizado. Para obtener análisis táctico, cambia a Automático o Nube sin clave.';
+   add('NEXUS detectó cambios en los elementos accesibles de la pantalla. Activa Automático o Nube sin clave para solicitar el análisis táctico.','bot');
+  }
+ }catch(e){
+  document.getElementById('game-analysis-status').textContent='No se pudo analizar: '+(e.message||'error desconocido');
+ }finally{gameAnalysisBusy=false;}
+}
+document.getElementById('game-analysis-start').addEventListener('click',()=>{
+ try{
+  if(!NexusAndroid.isAccessibilityConnected()){add('Primero activa la accesibilidad de NEXUS.','bot');return;}
+  if(modeControl.value==='online'||modeControl.value==='auto'){
+   if(!confirm('El texto accesible de la pantalla del juego se enviará a un servicio externo de IA para analizarlo. No incluyas información privada. ¿Continuar?'))return;
+  }
+  lastGameSnapshot='';
+  document.getElementById('game-analysis-start').disabled=true;
+  document.getElementById('game-analysis-stop').disabled=false;
+  document.getElementById('game-analysis-status').textContent='Análisis continuo activo. Puedes pausarlo cuando quieras.';
+  analyzeGameSnapshot();
+  gameAnalysisTimer=setInterval(analyzeGameSnapshot,5000);
+ }catch(e){document.getElementById('game-analysis-status').textContent='No se pudo iniciar: '+e.message;}
+});
+document.getElementById('game-analysis-stop').addEventListener('click',stopGameAnalysis);
 function refreshShizuku(){try{const s=JSON.parse(NexusAndroid.getShizukuStatus());document.getElementById('shizuku-status').textContent='Shizuku: '+s.message+(s.running?' · UID '+s.uid:'');document.getElementById('shizuku-connect').textContent=s.granted?'Autorizado':'Conectar Shizuku'}catch(e){document.getElementById('shizuku-status').textContent='Shizuku: no disponible en esta versión.'}}
 window.nexusShizukuPermissionResult=function(granted){document.getElementById('shizuku-status').textContent=granted?'Shizuku: NEXUS autorizado.':'Shizuku: autorización no concedida.';document.getElementById('shizuku-connect').textContent=granted?'Autorizado':'Conectar Shizuku';};
 document.getElementById('shizuku-connect').addEventListener('click',()=>{try{const msg=NexusAndroid.requestShizukuPermission();document.getElementById('shizuku-status').textContent=msg;setTimeout(refreshShizuku,700)}catch(e){document.getElementById('shizuku-status').textContent='No se pudo contactar con Shizuku.'}});
