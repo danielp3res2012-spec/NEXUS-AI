@@ -21,6 +21,8 @@
 <button id="float-pause" type="button" disabled>Pausar análisis</button>
 <button id="float-read" type="button">Leer pantalla</button>
 <button id="float-access" type="button">Configurar accesibilidad</button>
+<button id="float-overlay" type="button">Activar burbuja sobre otras apps</button>
+<button id="float-overlay-stop" type="button">Ocultar burbuja</button>
 <button id="float-authorize" type="button" class="danger">Autorizar acciones: NO</button>
 <p>Las pulsaciones requieren autorización aquí y confirmación individual. NEXUS no actuará por su cuenta.</p>
 </section>
@@ -133,6 +135,13 @@ document.getElementById('float-analyze').addEventListener('click',()=>document.g
 document.getElementById('float-pause').addEventListener('click',()=>document.getElementById('game-analysis-stop').click());
 document.getElementById('float-read').addEventListener('click',()=>document.getElementById('access-read').click());
 document.getElementById('float-access').addEventListener('click',()=>document.getElementById('access-enable').click());
+document.getElementById('float-overlay').addEventListener('click',()=>{
+ try{if(NexusAndroid.canDrawOverlays())add(NexusAndroid.startFloatingOverlay(),'bot');else add(NexusAndroid.requestOverlayPermission(),'bot');}
+ catch(e){add('No se pudo activar la burbuja: '+(e.message||e),'bot');}
+});
+document.getElementById('float-overlay-stop').addEventListener('click',()=>{
+ try{add(NexusAndroid.stopFloatingOverlay(),'bot');}catch(e){add('No se pudo ocultar la burbuja.','bot');}
+});
 let gameAnalysisTimer=null,gameAnalysisBusy=false,lastGameSnapshot='';
 function stopGameAnalysis(){
  if(gameAnalysisTimer!==null){clearInterval(gameAnalysisTimer);gameAnalysisTimer=null;}
