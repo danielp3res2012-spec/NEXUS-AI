@@ -22,6 +22,8 @@ import org.json.JSONObject
 import rikka.shizuku.Shizuku
 import java.io.File
 import java.security.MessageDigest
+import java.net.HttpURLConnection
+import java.net.URL
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
@@ -428,6 +430,67 @@ class MainActivity : Activity() {
                 }
             }
             return "OK"
+        }
+
+        @JavascriptInterface
+        fun requestOnlineAI(endpoint: String, token: String, message: String, requestId: String): String {
+            if (endpoint.length > 500 || token.isBlank() || token.length > 500 ||
+                message.isBlank() || message.length > 4000 || requestId.length > 80
+            ) return "Solicitud online no válida."
+            val uri = try { Uri.parse(endpoint) } catch (_: Exception) { return "URL no válida." }
+            if (uri.scheme != "https" || uri.host.isNullOrBlank() || uri.userInfo != null) {
+                return "La URL debe ser HTTPS y no contener credenciales."
+            }
+            Thread {
+                var connection: HttpURLConnection? = null
+                try {
+                    connection = (URL(endpoint).openConnection() as HttpURLConnection).apply {
+                        requestMethod = "POST"
+                        connectTimeout = 20000
+                        readTimeout = 60000
+                        doOutput = true
+                        setRequestProperty("Authorization", "Bearer $token")
+                        setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                        setRequestProperty("Accept", "application/json")
+                    }
+                    val body = JSONObject()
+                        .put("model", "gpt-4o-mini")
+                        .put("messages", JSONArray().put(
+                            JSONObject().put("role", "user").put("content", message)
+                        ))
+                        .put("temperature", 0.7)
+                        .put("max_tokens", 1200)
+                        .toString()
+                    connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                    val code = connection.responseCode
+                    val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+                    val raw = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+                    if (code !in 200..299) {
+                        val detail = try { JSONObject(raw).optJSONObject("error")?.optString("message") } catch (_: Exception) { null }
+                        throw IllegalStateException(detail?.take(240)?.takeIf { it.isNotBlank() } ?: "El servicio respondió HTTP $code.")
+                    }
+                    val json = JSONObject(raw)
+                    val answer = json.optJSONArray("choices")?.optJSONObject(0)
+                        ?.optJSONObject("message")?.optString("content").orEmpty()
+                    if (answer.isBlank()) throw IllegalStateException("El servicio no devolvió texto.")
+                    runOnUiThread {
+                        webView.evaluateJavascript(
+                            "window.nexusOnlineReply(" + JSONObject.quote(requestId) + "," +
+                                JSONObject.quote(answer) + ",null);", null
+                        )
+                    }
+                } catch (e: Exception) {
+                    runOnUiThread {
+                        webView.evaluateJavascript(
+                            "window.nexusOnlineReply(" + JSONObject.quote(requestId) + ",\"\","
+                                + JSONObject.quote(e.message ?: "No se pudo conectar al servicio online.") + ");", null
+                        )
+                    }
+                } finally {
+                    connection?.disconnect()
+                }
+            }.start()
+            return "REQUEST_STARTED"
         }
 
         @JavascriptInterface
