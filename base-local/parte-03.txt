@@ -1,0 +1,45 @@
+      "answer": "JavaScript es un lenguaje de programación utilizado para añadir comportamiento e interactividad a páginas y aplicaciones."
+    },
+    {
+      "category": "programacion",
+      "question": "¿Qué es una API?",
+      "answer": "Una API es una interfaz que permite que distintos programas se comuniquen mediante reglas definidas."
+    },
+    {
+      "category": "programacion",
+      "question": "¿Qué es una base de datos?",
+      "answer": "Es un sistema organizado para almacenar, consultar y administrar información."
+    },
+    {
+      "category": "programacion",
+      "question": "¿Qué es GitHub?",
+      "answer": "GitHub es una plataforma para alojar repositorios Git y colaborar en proyectos de software."
+    },
+    {
+      "category": "matematicas",
+      "question": "¿Qué es un porcentaje?",
+      "answer": "Un porcentaje expresa una cantidad como una fracción de 100."
+    },
+    {
+      "category": "matematicas",
+      "question": "¿Cómo se calcula el promedio?",
+      "answer": "Se suman los valores y se divide el resultado entre la cantidad de valores."
+    },
+    {
+      "category": "matematicas",
+      "question": "¿Cómo se calcula el área de un rectángulo?",
+      "answer": "Se multiplica la base por la altura."
+    },
+    {
+      "category": "matematicas",
+      "question": "¿Cómo se calcula el área de un triángulo?",
+      "answer": "Se multiplica la base por la altura perpendicular y se divide entre dos."
+    },
+    {
+      "category": "ciencias",
+      "question": "¿Qué es el oxígeno?",
+      "answer": "El oxígeno es un elemento químico de símbolo O. El oxígeno molecular O₂ es importante para la respiración de muchos seres vivos."
+    },
+    {
+      "category": "ciencias",
+      "question": "¿Qué es el ozono?",
