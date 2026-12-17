@@ -724,6 +724,31 @@ class MainActivity : Activity() {
             } catch (_: Exception) { "No se pudo iniciar la descarga de la actualización." }
         }
         @JavascriptInterface
+        fun canDrawOverlays(): Boolean = Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(this@MainActivity)
+        @JavascriptInterface
+        fun requestOverlayPermission(): String {
+            if (Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canDrawOverlays(this@MainActivity)) {
+                return try {
+                    runOnUiThread { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) }
+                    "Activa «Mostrar sobre otras aplicaciones» para NEXUS y vuelve a la app."
+                } catch (_: Exception) { "No se pudieron abrir los ajustes de superposición." }
+            }
+            return startFloatingOverlay()
+        }
+        @JavascriptInterface
+        fun startFloatingOverlay(): String {
+            if (Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canDrawOverlays(this@MainActivity)) return "Falta el permiso de superposición."
+            return try {
+                startService(Intent(this@MainActivity, NexusOverlayService::class.java).setAction(NexusOverlayService.ACTION_SHOW))
+                "Burbuja flotante solicitada."
+            } catch (_: Exception) { "No se pudo iniciar la burbuja flotante." }
+        }
+        @JavascriptInterface
+        fun stopFloatingOverlay(): String {
+            stopService(Intent(this@MainActivity, NexusOverlayService::class.java))
+            return "Burbuja flotante detenida."
+        }
+        @JavascriptInterface
         fun isAccessibilityConnected(): Boolean = NexusAccessibilityService.isConnected()
 
         @JavascriptInterface
@@ -888,5 +913,65 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Android API")
     override fun onBackPressed() {
         if (this::webView.isInitialized && webView.canGoBack()) webView.goBack() else super.onBackPressed()
+    }
+}
+
+
+/** Draggable user-invoked bubble. Tapping it reopens NEXUS; it does not inject game actions. */
+class NexusOverlayService : android.app.Service() {
+    companion object { const val ACTION_SHOW = "ai.nexus.mobile.SHOW_OVERLAY" }
+    private var wm: android.view.WindowManager? = null
+    private var bubble: android.widget.TextView? = null
+    override fun onBind(intent: android.content.Intent?): android.os.IBinder? = null
+    override fun onStartCommand(intent: android.content.Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_SHOW) showBubble()
+        return START_NOT_STICKY
+    }
+    private fun showBubble() {
+        if (bubble != null) return
+        if (android.os.Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canDrawOverlays(this)) { stopSelf(); return }
+        wm = getSystemService(WINDOW_SERVICE) as android.view.WindowManager
+        val view = android.widget.TextView(this).apply {
+            text = "N"; textSize = 19f; setTextColor(android.graphics.Color.WHITE)
+            gravity = android.view.Gravity.CENTER
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(android.graphics.Color.rgb(49,95,187))
+                setStroke((2 * resources.displayMetrics.density).toInt(), android.graphics.Color.rgb(131,169,255))
+            }
+            contentDescription = "Abrir NEXUS AI"
+        }
+        val type = if (android.os.Build.VERSION.SDK_INT >= 26) android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+            else android.view.WindowManager.LayoutParams.TYPE_PHONE
+        val lp = android.view.WindowManager.LayoutParams(
+            (54 * resources.displayMetrics.density).toInt(), (54 * resources.displayMetrics.density).toInt(),
+            type, android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            android.graphics.PixelFormat.TRANSLUCENT
+        ).apply { gravity = android.view.Gravity.TOP or android.view.Gravity.END; x = 12; y = 180 }
+        var rawX = 0f; var rawY = 0f; var originX = 0; var originY = 0
+        view.setOnTouchListener { v, e ->
+            when (e.action) {
+                android.view.MotionEvent.ACTION_DOWN -> { rawX=e.rawX; rawY=e.rawY; originX=lp.x; originY=lp.y; true }
+                android.view.MotionEvent.ACTION_MOVE -> {
+                    lp.x=(originX+rawX-e.rawX).toInt(); lp.y=(originY+e.rawY-rawY).toInt()
+                    try { wm?.updateViewLayout(v,lp) } catch (_:Exception) {}
+                    true
+                }
+                android.view.MotionEvent.ACTION_UP -> {
+                    if (kotlin.math.abs(e.rawX-rawX)<12 && kotlin.math.abs(e.rawY-rawY)<12) {
+                        packageManager.getLaunchIntentForPackage(packageName)?.let {
+                            it.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                            startActivity(it)
+                        }
+                    }; true
+                }
+                else -> true
+            }
+        }
+        try { wm?.addView(view,lp); bubble=view } catch (_:Exception) { stopSelf() }
+    }
+    override fun onDestroy() {
+        try { bubble?.let { wm?.removeView(it) } } catch (_:Exception) {}
+        bubble=null; wm=null; super.onDestroy()
     }
 }
