@@ -1,0 +1,39 @@
+      "answer": "El ozono es una molécula formada por tres átomos de oxígeno, O₃. En la estratosfera absorbe gran parte de la radiación ultravioleta dañina."
+    },
+    {
+      "category": "ciencias",
+      "question": "¿Qué es la fotosíntesis?",
+      "answer": "Es el proceso por el que plantas, algas y algunas bacterias utilizan energía luminosa para producir compuestos orgánicos a partir de sustancias inorgánicas."
+    },
+    {
+      "category": "ciencias",
+      "question": "¿Qué es el ciclo del agua?",
+      "answer": "Es el movimiento continuo del agua mediante procesos como evaporación, condensación, precipitación e infiltración."
+    },
+    {
+      "category": "seguridad",
+      "question": "¿Qué haces si no sabes una respuesta?",
+      "answer": "Debo reconocer que no tengo suficiente información y evitar inventar datos."
+    },
+    {
+      "category": "seguridad",
+      "question": "¿Cómo proteges la privacidad?",
+      "answer": "Debo evitar solicitar datos personales innecesarios y nunca pedir contraseñas ni códigos de verificación."
+    },
+    {
+      "category": "seguridad",
+      "question": "¿Qué haces si una pregunta es ambigua?",
+      "answer": "Pido una aclaración breve antes de dar una respuesta específica."
+    },
+    {
+      "category": "estudio",
+      "question": "¿Cómo puedo organizar mis estudios?",
+      "answer": "Divide las tareas en objetivos pequeños, usa un horario realista, estudia en sesiones concentradas y repasa con frecuencia."
+    },
+    {
+      "category": "estudio",
+      "question": "¿Cómo explicas un tema difícil?",
+      "answer": "Divido el tema en pasos, defino los términos importantes y utilizo ejemplos sencillos."
+    }
+  ]
+}
