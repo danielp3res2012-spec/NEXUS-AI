@@ -1,6 +1,9 @@
 package ai.nexus.mobile
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.GestureDescription
+import android.graphics.Path
+import android.os.Build
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import org.json.JSONArray
@@ -28,6 +31,21 @@ class NexusAccessibilityService : AccessibilityService() {
             return if (values.length() == 0) {
                 "No se encontraron textos accesibles en la pantalla actual."
             } else values.toString()
+        }
+
+        fun tapScreenPoint(x: Int, y: Int, screenWidth: Int, screenHeight: Int): String {
+            val service = active ?: return "Activa primero el servicio de accesibilidad de NEXUS."
+            if (Build.VERSION.SDK_INT < 24) return "Los gestos táctiles requieren Android 7 o posterior."
+            if (screenWidth <= 0 || screenHeight <= 0 || x !in 0 until screenWidth || y !in 0 until screenHeight) {
+                return "Coordenadas fuera de la pantalla."
+            }
+            val path = Path().apply { moveTo(x.toFloat(), y.toFloat()) }
+            val gesture = GestureDescription.Builder()
+                .addStroke(GestureDescription.StrokeDescription(path, 0, 90))
+                .build()
+            val sent = service.dispatchGesture(gesture, null, null)
+            return if (sent) "Se envió una pulsación en las coordenadas solicitadas."
+                else "Android no aceptó el gesto táctil."
         }
 
         fun clickVisibleText(query: String): String {
