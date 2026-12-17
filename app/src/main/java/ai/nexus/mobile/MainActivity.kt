@@ -1068,7 +1068,7 @@ class NexusOverlayService : android.app.Service() {
             android.view.Gravity.TOP
         ).apply { leftMargin = dp(10); rightMargin = dp(10); topMargin = dp(0) })
         container.addView(bubbleView, android.widget.FrameLayout.LayoutParams(dp(54), dp(54),
-            android.view.Gravity.BOTTOM or android.view.Gravity.END })
+            android.view.Gravity.BOTTOM or android.view.Gravity.END))
 
         val type = if (android.os.Build.VERSION.SDK_INT >= 26)
             android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
