@@ -25,7 +25,9 @@ class AndroidBridgeContractTests(unittest.TestCase):
         for mode in ('value="auto"', 'value="local"', 'value="online"'):
             self.assertIn(mode, html)
         self.assertIn('id="ai-client-token"', html)
-        self.assertIn("'Authorization':'Bearer '+token", html)
+        self.assertIn("NexusAndroid.requestOnlineAI(endpoint,token,query,id)", html)
+        self.assertIn('setRequestProperty("Authorization", "Bearer $token")', kotlin)
+        self.assertNotIn("localStorage.setItem(AI_TOKEN_KEY", html)
 
 
 if __name__ == "__main__":
