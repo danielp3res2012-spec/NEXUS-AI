@@ -587,6 +587,7 @@ class MainActivity : Activity() {
                         readTimeout = 90000
                         doOutput = true
                         setRequestProperty("x-goog-api-key", token)
+                        setRequestProperty("User-Agent", "NEXUS-AI-Android")
                         setRequestProperty("Content-Type", "application/json; charset=utf-8")
                         setRequestProperty("Accept", "application/json")
                     }
