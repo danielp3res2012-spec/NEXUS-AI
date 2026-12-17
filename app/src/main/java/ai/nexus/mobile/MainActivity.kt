@@ -48,6 +48,8 @@ class MainActivity : Activity() {
         private const val SHIZUKU_REQUEST_CODE = 4107
         private const val NOTIFICATION_REQUEST_CODE = 4108
         private const val IMPORT_MODEL_REQUEST_CODE = 4111
+        private const val SCREEN_CAPTURE_REQUEST_CODE = 4112
+        const val ACTION_CAPTURE_SCREEN = "ai.nexus.mobile.CAPTURE_SCREEN"
         private const val MODEL_SHA256 = "c5f39b4191926786c3e6668b62af4d6eb15248dfc7a5348252a9b406f33f2108"
         private const val MODEL_URL = "https://huggingface.co/litert-community/Qwen3-0.6B/resolve/main/Qwen3-0.6B.litertlm"
     }
@@ -99,6 +101,22 @@ class MainActivity : Activity() {
             webView.restoreState(savedInstanceState)
         }
         syncNexusWebAppFromGitHub()
+        if (intent?.action == ACTION_CAPTURE_SCREEN) requestScreenCaptureConsent()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.action == ACTION_CAPTURE_SCREEN) requestScreenCaptureConsent()
+    }
+
+    private fun requestScreenCaptureConsent() {
+        try {
+            val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as android.media.projection.MediaProjectionManager
+            startActivityForResult(manager.createScreenCaptureIntent(), SCREEN_CAPTURE_REQUEST_CODE)
+        } catch (_: Exception) {
+            android.widget.Toast.makeText(this, "No se pudo solicitar permiso de captura.", android.widget.Toast.LENGTH_LONG).show()
+        }
     }
 
     // The HTML/JS layer can update independently from the installed APK.
@@ -483,6 +501,22 @@ class MainActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == IMPORT_MODEL_REQUEST_CODE && resultCode == RESULT_OK && data?.data != null) {
             importAndVerifyModel(data.data!!)
+        }
+        if (requestCode == SCREEN_CAPTURE_REQUEST_CODE) {
+            if (resultCode == RESULT_OK && data != null) {
+                val capture = Intent(this, NexusScreenCaptureService::class.java).apply {
+                    putExtra("result_code", resultCode)
+                    putExtra("capture_data", data)
+                }
+                try {
+                    if (Build.VERSION.SDK_INT >= 26) startForegroundService(capture) else startService(capture)
+                    android.widget.Toast.makeText(this, "Captura autorizada. Procesando pantalla…", android.widget.Toast.LENGTH_SHORT).show()
+                } catch (_: Exception) {
+                    android.widget.Toast.makeText(this, "Android no permitió iniciar la captura.", android.widget.Toast.LENGTH_LONG).show()
+                }
+            } else {
+                android.widget.Toast.makeText(this, "Captura cancelada. No se tomó ninguna imagen.", android.widget.Toast.LENGTH_SHORT).show()
+            }
         }
         if (requestCode == 4110 && this::webView.isInitialized) {
             val spoken = if (resultCode == RESULT_OK) data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() else null
@@ -919,6 +953,15 @@ class MainActivity : Activity() {
 
 /** Floating NEXUS mini-chat. It stays over the current app and only performs user-requested actions. */
 class NexusOverlayService : android.app.Service() {
+    private var captureReceiverRegistered = false
+    private val captureReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: android.content.Context?, intent: android.content.Intent?) {
+            val bytes = if (android.os.Build.VERSION.SDK_INT >= 33) intent?.getByteArrayExtra("jpeg") else @Suppress("DEPRECATION") intent?.getByteArrayExtra("jpeg")
+            if (bytes != null && bytes.isNotEmpty()) {
+                addLine("Captura visual realizada (" + (bytes.size / 1024) + " KB). Falta conectar el servicio de IA visual para interpretar la imagen.")
+            } else addLine("No se pudo obtener la imagen de la pantalla.")
+        }
+    }
     companion object { const val ACTION_SHOW = "ai.nexus.mobile.SHOW_OVERLAY" }
     private var wm: android.view.WindowManager? = null
     private var root: android.widget.FrameLayout? = null
@@ -930,6 +973,14 @@ class NexusOverlayService : android.app.Service() {
     private var expanded = false
     private val blue = android.graphics.Color.rgb(49, 95, 187)
     private val white = android.graphics.Color.WHITE
+
+    override fun onCreate() {
+        super.onCreate()
+        val filter = android.content.IntentFilter(NexusScreenCaptureService.ACTION_CAPTURED)
+        if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(captureReceiver, filter, android.content.Context.RECEIVER_NOT_EXPORTED)
+        else @Suppress("DEPRECATION") registerReceiver(captureReceiver, filter)
+        captureReceiverRegistered = true
+    }
 
     override fun onBind(intent: android.content.Intent?): android.os.IBinder? = null
     override fun onStartCommand(intent: android.content.Intent?, flags: Int, startId: Int): Int {
@@ -1054,7 +1105,7 @@ class NexusOverlayService : android.app.Service() {
                 setOnClickListener { onClick() }
             }
         val send = actionButton("Enviar") { sendQuestion() }
-        val analyze = actionButton("Analizar pantalla") { analyzeVisibleScreen() }
+        val analyze = actionButton("Captura visual") { requestVisualCapture() }
         val open = actionButton("App completa") { openMainApp() }
         actions.addView(send, android.widget.LinearLayout.LayoutParams(0, dp(42), 1f).apply { rightMargin = dp(5) })
         actions.addView(analyze, android.widget.LinearLayout.LayoutParams(0, dp(42), 1.25f).apply { rightMargin = dp(5) })
@@ -1147,6 +1198,19 @@ class NexusOverlayService : android.app.Service() {
         askCloud(question)
     }
 
+    private fun requestVisualCapture() {
+        addLine("Solicitando permiso de captura de Android. La imagen solo se toma si aceptas.")
+        try {
+            val launch = android.content.Intent(this, MainActivity::class.java).apply {
+                action = MainActivity.ACTION_CAPTURE_SCREEN
+                addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            }
+            startActivity(launch)
+        } catch (_: Exception) {
+            addLine("No se pudo abrir el permiso de captura. Pulsa «App completa» e inténtalo de nuevo.")
+        }
+    }
+
     private fun analyzeVisibleScreen() {
         val visible = try { NexusAccessibilityService.readVisibleText() } catch (_: Exception) { "" }
         if (visible.isBlank() || visible.contains("no está conectado", true)) {
@@ -1214,8 +1278,141 @@ class NexusOverlayService : android.app.Service() {
     }
 
     override fun onDestroy() {
+        if (captureReceiverRegistered) {
+            try { unregisterReceiver(captureReceiver) } catch (_: Exception) {}
+            captureReceiverRegistered = false
+        }
         try { root?.let { wm?.removeView(it) } } catch (_: Exception) {}
         root = null; bubble = null; panel = null; transcript = null; input = null; wm = null
+        super.onDestroy()
+    }
+}
+
+/** Captures one frame only after the Android system consent dialog has been accepted. */
+class NexusScreenCaptureService : android.app.Service() {
+    companion object {
+        const val ACTION_CAPTURED = "ai.nexus.mobile.SCREEN_CAPTURED"
+        private const val NOTIFICATION_ID = 7312
+        private const val CHANNEL_ID = "nexus_screen_capture"
+    }
+
+    private var projection: android.media.projection.MediaProjection? = null
+    private var virtualDisplay: android.hardware.display.VirtualDisplay? = null
+    private var reader: android.media.ImageReader? = null
+    private var worker: android.os.HandlerThread? = null
+    private var stopped = false
+
+    override fun onBind(intent: android.content.Intent?): android.os.IBinder? = null
+
+    override fun onStartCommand(intent: android.content.Intent?, flags: Int, startId: Int): Int {
+        val resultCode = intent?.getIntExtra("result_code", android.app.Activity.RESULT_CANCELED)
+            ?: android.app.Activity.RESULT_CANCELED
+        val data = intent?.getParcelableExtra<android.content.Intent>("capture_data")
+        if (resultCode != android.app.Activity.RESULT_OK || data == null) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        try {
+            createCaptureNotification()
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                startForeground(NOTIFICATION_ID, buildNotification(),
+                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+            } else startForeground(NOTIFICATION_ID, buildNotification())
+
+            val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as android.media.projection.MediaProjectionManager
+            projection = manager.getMediaProjection(resultCode, data)
+            val metrics = resources.displayMetrics
+            val width = metrics.widthPixels.coerceAtLeast(1)
+            val height = metrics.heightPixels.coerceAtLeast(1)
+            val density = metrics.densityDpi
+            worker = android.os.HandlerThread("NexusScreenCapture").also { it.start() }
+            val handler = android.os.Handler(worker!!.looper)
+            reader = android.media.ImageReader.newInstance(width, height, android.graphics.PixelFormat.RGBA_8888, 2)
+            reader!!.setOnImageAvailableListener({ source ->
+                val image = source.acquireLatestImage() ?: return@setOnImageAvailableListener
+                try {
+                    val plane = image.planes[0]
+                    val buffer = plane.buffer
+                    val pixelStride = plane.pixelStride
+                    val rowStride = plane.rowStride
+                    val rowPadding = rowStride - pixelStride * width
+                    val padded = android.graphics.Bitmap.createBitmap(
+                        width + rowPadding / pixelStride, height, android.graphics.Bitmap.Config.ARGB_8888
+                    )
+                    padded.copyPixelsFromBuffer(buffer)
+                    val full = android.graphics.Bitmap.createBitmap(padded, 0, 0, width, height)
+                    padded.recycle()
+                    val maxSide = 1280
+                    val scale = minOf(1f, maxSide.toFloat() / maxOf(width, height))
+                    val output = if (scale < 1f) android.graphics.Bitmap.createScaledBitmap(
+                        full, (width * scale).toInt().coerceAtLeast(1), (height * scale).toInt().coerceAtLeast(1), true
+                    ) else full
+                    val bytes = java.io.ByteArrayOutputStream().use { stream ->
+                        output.compress(android.graphics.Bitmap.CompressFormat.JPEG, 78, stream)
+                        stream.toByteArray()
+                    }
+                    if (output !== full) output.recycle()
+                    full.recycle()
+                    val result = android.content.Intent(ACTION_CAPTURED).setPackage(packageName)
+                        .putExtra("jpeg", bytes)
+                    sendBroadcast(result)
+                } catch (_: Exception) {
+                    sendBroadcast(android.content.Intent(ACTION_CAPTURED).setPackage(packageName))
+                } finally {
+                    image.close()
+                    stopCapture()
+                }
+            }, handler)
+            virtualDisplay = projection!!.createVirtualDisplay(
+                "NEXUS-screen-capture", width, height, density,
+                android.hardware.display.DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+                reader!!.surface, null, handler
+            )
+        } catch (_: Exception) {
+            sendBroadcast(android.content.Intent(ACTION_CAPTURED).setPackage(packageName))
+            stopCapture()
+        }
+        return START_NOT_STICKY
+    }
+
+    private fun createCaptureNotification() {
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            val manager = getSystemService(android.app.NotificationManager::class.java)
+            manager.createNotificationChannel(android.app.NotificationChannel(
+                CHANNEL_ID, "Captura visual de NEXUS", android.app.NotificationManager.IMPORTANCE_LOW
+            ))
+        }
+    }
+
+    private fun buildNotification(): android.app.Notification {
+        val builder = if (android.os.Build.VERSION.SDK_INT >= 26)
+            android.app.Notification.Builder(this, CHANNEL_ID) else android.app.Notification.Builder(this)
+        return builder.setContentTitle("NEXUS AI")
+            .setContentText("Captura de pantalla autorizada por el usuario")
+            .setSmallIcon(android.R.drawable.ic_menu_view)
+            .setOngoing(true)
+            .build()
+    }
+
+    @Synchronized
+    private fun stopCapture() {
+        if (stopped) return
+        stopped = true
+        try { virtualDisplay?.release() } catch (_: Exception) {}
+        virtualDisplay = null
+        try { reader?.close() } catch (_: Exception) {}
+        reader = null
+        try { projection?.stop() } catch (_: Exception) {}
+        projection = null
+        try { worker?.quitSafely() } catch (_: Exception) {}
+        worker = null
+        if (android.os.Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE)
+        else @Suppress("DEPRECATION") stopForeground(true)
+        stopSelf()
+    }
+
+    override fun onDestroy() {
+        stopCapture()
         super.onDestroy()
     }
 }
