@@ -24,6 +24,7 @@ import java.io.File
 import java.security.MessageDigest
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.concurrent.atomic.AtomicInteger
 
 // Web interface and knowledge-base updates are delivered from GitHub without reinstalling the APK.
 class MainActivity : Activity() {
@@ -32,6 +33,32 @@ class MainActivity : Activity() {
     private var textToSpeech: TextToSpeech? = null
     private var speechReady = false
     private lateinit var localModel: NexusLocalModel
+
+    private val visualReportReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val report = intent?.getStringExtra("visual_report").orEmpty()
+            if (report.isBlank()) return
+            if (this@MainActivity::localModel.isInitialized && localModel.isReady()) {
+                localModel.send(
+                    "Analiza esta captura de pantalla usando SOLO las etiquetas y el texto reconocidos localmente. " +
+                        "Distingue hechos de suposiciones y responde en español.\n\n" + report.take(2600)
+                ) { reply ->
+                    val response = Intent(NexusOverlayService.ACTION_VISUAL_REPLY)
+                        .setPackage(packageName)
+                        .putExtra("visual_reply", reply.take(3000))
+                    sendBroadcast(response)
+                }
+            } else {
+                val response = Intent(NexusOverlayService.ACTION_VISUAL_REPLY)
+                    .setPackage(packageName)
+                    .putExtra(
+                        "visual_reply",
+                        "El reconocimiento visual local terminó. Para que NEXUS explique los resultados con lenguaje natural, abre la app completa, descarga y carga el modelo local de texto. No se envió la imagen a Internet."
+                    )
+                sendBroadcast(response)
+            }
+        }
+    }
 
     private val updateDownloadReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -81,6 +108,13 @@ class MainActivity : Activity() {
                     "window.nexusLocalModelStatus(" + JSONObject.quote(message) + ");", null
                 )
             }
+        }
+        val visualFilter = IntentFilter(NexusOverlayService.ACTION_VISUAL_REPORT)
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(visualReportReceiver, visualFilter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            registerReceiver(visualReportReceiver, visualFilter)
         }
         textToSpeech = TextToSpeech(this) { status ->
             speechReady = status == TextToSpeech.SUCCESS
@@ -928,6 +962,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         Shizuku.removeRequestPermissionResultListener(shizukuPermissionListener)
+        try { unregisterReceiver(visualReportReceiver) } catch (_: Exception) {}
         if (downloadReceiverRegistered) {
             unregisterReceiver(updateDownloadReceiver)
             downloadReceiverRegistered = false
@@ -956,13 +991,66 @@ class NexusOverlayService : android.app.Service() {
     private var captureReceiverRegistered = false
     private val captureReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: android.content.Context?, intent: android.content.Intent?) {
+            if (intent?.action == ACTION_VISUAL_REPLY) {
+                addLine(intent.getStringExtra("visual_reply") ?: "NEXUS no recibió la respuesta del modelo local.")
+                return
+            }
             val bytes = if (android.os.Build.VERSION.SDK_INT >= 33) intent?.getByteArrayExtra("jpeg") else @Suppress("DEPRECATION") intent?.getByteArrayExtra("jpeg")
-            if (bytes != null && bytes.isNotEmpty()) {
-                addLine("Captura visual realizada (" + (bytes.size / 1024) + " KB). Falta conectar el servicio de IA visual para interpretar la imagen.")
-            } else addLine("No se pudo obtener la imagen de la pantalla.")
+            if (bytes == null || bytes.isEmpty()) {
+                addLine("No se pudo obtener la imagen de la pantalla.")
+                return
+            }
+            addLine("Captura recibida. Analizando imagen y texto localmente; no se sube la imagen.")
+            val bitmap = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            if (bitmap == null) {
+                addLine("No se pudo abrir la imagen capturada.")
+                return
+            }
+            val image = com.google.mlkit.vision.common.InputImage.fromBitmap(bitmap, 0)
+            val recognizer = com.google.mlkit.vision.text.TextRecognition.getClient(
+                com.google.mlkit.vision.text.latin.TextRecognizerOptions.DEFAULT_OPTIONS
+            )
+            val labeler = com.google.mlkit.vision.label.ImageLabeling.getClient(
+                com.google.mlkit.vision.label.defaults.ImageLabelerOptions.DEFAULT_OPTIONS
+            )
+            val finished = AtomicInteger(0)
+            var recognizedText = ""
+            var recognizedLabels = ""
+            fun completeOne() {
+                if (finished.incrementAndGet() != 2) return
+                try { recognizer.close() } catch (_: Exception) {}
+                try { labeler.close() } catch (_: Exception) {}
+                try { bitmap.recycle() } catch (_: Exception) {}
+                val report = buildString {
+                    append("ETIQUETAS VISUALES (reconocimiento local):\n")
+                    append(recognizedLabels.ifBlank { "No se detectaron etiquetas claras." })
+                    append("\n\nTEXTO LEÍDO EN PANTALLA (OCR):\n")
+                    append(recognizedText.ifBlank { "No se encontró texto legible." })
+                }.take(2600)
+                addLine(report)
+                val request = android.content.Intent(ACTION_VISUAL_REPORT)
+                    .setPackage(packageName)
+                    .putExtra("visual_report", report)
+                sendBroadcast(request)
+            }
+            recognizer.process(image)
+                .addOnSuccessListener { result -> recognizedText = result.text.take(1800); completeOne() }
+                .addOnFailureListener { completeOne() }
+            labeler.process(image)
+                .addOnSuccessListener { labels ->
+                    recognizedLabels = labels.sortedByDescending { it.confidence }
+                        .take(8)
+                        .joinToString("\n") { it.text + " (" + (it.confidence * 100).toInt() + "%)" }
+                    completeOne()
+                }
+                .addOnFailureListener { completeOne() }
         }
     }
-    companion object { const val ACTION_SHOW = "ai.nexus.mobile.SHOW_OVERLAY" }
+    companion object {
+        const val ACTION_SHOW = "ai.nexus.mobile.SHOW_OVERLAY"
+        const val ACTION_VISUAL_REPORT = "ai.nexus.mobile.VISUAL_REPORT"
+        const val ACTION_VISUAL_REPLY = "ai.nexus.mobile.VISUAL_REPLY"
+    }
     private var wm: android.view.WindowManager? = null
     private var root: android.widget.FrameLayout? = null
     private var bubble: android.widget.TextView? = null
@@ -976,7 +1064,10 @@ class NexusOverlayService : android.app.Service() {
 
     override fun onCreate() {
         super.onCreate()
-        val filter = android.content.IntentFilter(NexusScreenCaptureService.ACTION_CAPTURED)
+        val filter = android.content.IntentFilter().apply {
+            addAction(NexusScreenCaptureService.ACTION_CAPTURED)
+            addAction(ACTION_VISUAL_REPLY)
+        }
         if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(captureReceiver, filter, android.content.Context.RECEIVER_NOT_EXPORTED)
         else @Suppress("DEPRECATION") registerReceiver(captureReceiver, filter)
         captureReceiverRegistered = true
