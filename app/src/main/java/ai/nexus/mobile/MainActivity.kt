@@ -206,6 +206,92 @@ class MainActivity : Activity() {
         }
     }
 
+
+    private fun startLocalModelDownloadWithAdm(): String {
+        return try {
+            val uri = Uri.parse(MODEL_URL)
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/octet-stream")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(Intent.createChooser(intent, "Descargar modelo con ADM"))
+            "Elige ADM si aparece. Cuando termine, vuelve a NEXUS y pulsa Importar modelo descargado."
+        } catch (_: Exception) {
+            "No se pudo abrir una aplicación de descargas. Usa la descarga normal de NEXUS."
+        }
+    }
+
+    private fun chooseDownloadedModel(): String {
+        return try {
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "application/octet-stream"
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivityForResult(intent, IMPORT_MODEL_REQUEST_CODE)
+            "Selecciona Qwen3-0.6B.litertlm desde Descargas o la carpeta de ADM."
+        } catch (_: Exception) {
+            "No se pudo abrir el selector de archivos de Android."
+        }
+    }
+
+    private fun importAndVerifyModel(source: Uri) {
+        Thread {
+            val target = localModelFile()
+            val temp = File(target.parentFile, target.name + ".part")
+            try {
+                val stats = android.os.StatFs((getExternalFilesDir(null) ?: filesDir).absolutePath)
+                if (stats.availableBytes < 1_200_000_000L) {
+                    throw IllegalStateException("Se recomienda disponer de 1,2 GB libres para importar y verificar el modelo.")
+                }
+                runOnUiThread { webView.evaluateJavascript("window.nexusLocalModelStatus('Copiando archivo desde ADM…');", null) }
+                val input = contentResolver.openInputStream(source)
+                    ?: throw IllegalStateException("Android no pudo abrir el archivo seleccionado.")
+                input.buffered().use { from ->
+                    temp.outputStream().buffered().use { to ->
+                        val buffer = ByteArray(1024 * 1024)
+                        var copied = 0L
+                        while (true) {
+                            val count = from.read(buffer)
+                            if (count < 0) break
+                            to.write(buffer, 0, count)
+                            copied += count
+                            if (copied > 700_000_000L) throw IllegalStateException("El archivo supera el tamaño esperado.")
+                        }
+                        to.flush()
+                    }
+                }
+                if (temp.length() !in 600_000_000L..700_000_000L) {
+                    throw IllegalStateException("El archivo seleccionado no tiene el tamaño esperado (600–700 MB).")
+                }
+                runOnUiThread { webView.evaluateJavascript("window.nexusLocalModelStatus('Verificando integridad SHA-256…');", null) }
+                val digest = MessageDigest.getInstance("SHA-256")
+                temp.inputStream().buffered().use { stream ->
+                    val buffer = ByteArray(1024 * 1024)
+                    while (true) {
+                        val count = stream.read(buffer)
+                        if (count < 0) break
+                        digest.update(buffer, 0, count)
+                    }
+                }
+                val hash = digest.digest().joinToString("") { "%02x".format(it) }
+                if (hash != MODEL_SHA256) {
+                    throw IllegalStateException("SHA-256 no coincide. Comprueba que ADM descargó el archivo oficial completo.")
+                }
+                if (target.exists() && !target.delete()) throw IllegalStateException("No se pudo reemplazar el modelo anterior.")
+                if (!temp.renameTo(target)) throw IllegalStateException("No se pudo guardar el modelo importado.")
+                runOnUiThread {
+                    webView.evaluateJavascript("window.nexusLocalModelStatus('Modelo importado y verificado. Pulsa Cargar modelo local.');", null)
+                }
+            } catch (e: Exception) {
+                temp.delete()
+                runOnUiThread {
+                    webView.evaluateJavascript("window.nexusLocalModelStatus(" + JSONObject.quote(e.message ?: "Error al importar el modelo.") + ");", null)
+                }
+            }
+        }.start()
+    }
+
     private fun startNexusBackgroundService() {
         val intent = Intent(this, NexusBackgroundService::class.java)
             .setAction(NexusBackgroundService.ACTION_START)
@@ -251,6 +337,9 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Android API")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == IMPORT_MODEL_REQUEST_CODE && resultCode == RESULT_OK && data?.data != null) {
+            importAndVerifyModel(data.data!!)
+        }
         if (requestCode == 4110 && this::webView.isInitialized) {
             val spoken = if (resultCode == RESULT_OK) data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() else null
             webView.evaluateJavascript("window.nexusVoiceResult(" + JSONObject.quote(spoken ?: "") + ");", null)
