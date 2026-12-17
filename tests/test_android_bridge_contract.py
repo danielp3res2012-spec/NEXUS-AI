@@ -26,7 +26,10 @@ class AndroidBridgeContractTests(unittest.TestCase):
             self.assertIn(mode, html)
         self.assertIn('id="ai-client-token"', html)
         self.assertIn("NexusAndroid.requestOnlineAI(endpoint,token,query,id)", html)
-        self.assertIn('setRequestProperty("Authorization", "Bearer $token")', kotlin)
+        self.assertIn('setRequestProperty("x-goog-api-key", token)', kotlin)
+        self.assertIn('gemini-3.5-flash-lite', html)
+        self.assertIn('generateContent', kotlin)
+        self.assertNotIn('gpt-4o-mini', kotlin)
         self.assertNotIn("localStorage.setItem(AI_TOKEN_KEY", html)
 
 
