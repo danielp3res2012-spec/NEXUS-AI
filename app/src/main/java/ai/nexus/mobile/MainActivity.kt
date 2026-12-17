@@ -25,6 +25,7 @@ import java.security.MessageDigest
 import java.net.HttpURLConnection
 import java.net.URL
 
+// Web interface and knowledge-base updates are delivered from GitHub without reinstalling the APK.
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var downloadReceiverRegistered = false
