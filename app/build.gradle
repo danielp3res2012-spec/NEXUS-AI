@@ -3,8 +3,8 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
-def nexusVersionName = System.getenv('NEXUS_VERSION_NAME') ?: '0.1.0'
-def nexusVersionCode = (System.getenv('NEXUS_VERSION_CODE') ?: '1').toInteger()
+def nexusVersionName = System.getenv('NEXUS_VERSION_NAME') ?: '0.3.0'
+def nexusVersionCode = (System.getenv('NEXUS_VERSION_CODE') ?: '1000').toInteger()
 
 android {
     namespace 'ai.nexus.mobile'
