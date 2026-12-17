@@ -1066,21 +1066,21 @@ class NexusOverlayService : android.app.Service() {
         container.addView(card, android.widget.FrameLayout.LayoutParams(
             android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
             android.view.Gravity.TOP
-        ).apply { leftMargin = dp(10); rightMargin = dp(10); topMargin = dp(34) })
+        ).apply { leftMargin = dp(10); rightMargin = dp(10); topMargin = dp(0) })
         container.addView(bubbleView, android.widget.FrameLayout.LayoutParams(dp(54), dp(54),
-            android.view.Gravity.TOP or android.view.Gravity.END).apply { rightMargin = dp(12); topMargin = dp(180) })
+            android.view.Gravity.BOTTOM or android.view.Gravity.END })
 
         val type = if (android.os.Build.VERSION.SDK_INT >= 26)
             android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         else android.view.WindowManager.LayoutParams.TYPE_PHONE
         val params = android.view.WindowManager.LayoutParams(
-            android.view.WindowManager.LayoutParams.MATCH_PARENT,
-            android.view.WindowManager.LayoutParams.MATCH_PARENT,
+            dp(54),
+            dp(54),
             type,
             android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             android.graphics.PixelFormat.TRANSLUCENT
-        ).apply { gravity = android.view.Gravity.TOP or android.view.Gravity.START }
+        ).apply { gravity = android.view.Gravity.BOTTOM or android.view.Gravity.END }
         windowParams = params
 
         var downX = 0f; var downY = 0f; var moved = false
@@ -1115,7 +1115,11 @@ class NexusOverlayService : android.app.Service() {
         if (root == null || expanded) return
         expanded = true
         panel?.visibility = android.view.View.VISIBLE
+        bubble?.visibility = android.view.View.GONE
         val params = windowParams ?: return
+        params.width = (resources.displayMetrics.widthPixels - dp(20)).coerceAtLeast(dp(260))
+        params.height = android.view.WindowManager.LayoutParams.WRAP_CONTENT
+        params.gravity = android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL
         params.flags = android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
         try { wm?.updateViewLayout(root, params) } catch (_: Exception) {}
     }
@@ -1123,7 +1127,11 @@ class NexusOverlayService : android.app.Service() {
     private fun collapsePanel() {
         expanded = false
         panel?.visibility = android.view.View.GONE
+        bubble?.visibility = android.view.View.VISIBLE
         val params = windowParams ?: return
+        params.width = dp(54)
+        params.height = dp(54)
+        params.gravity = android.view.Gravity.BOTTOM or android.view.Gravity.END
         params.flags = android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
         try { wm?.updateViewLayout(root, params) } catch (_: Exception) {}
