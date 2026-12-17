@@ -191,18 +191,45 @@ class MainActivity : Activity() {
                 }
                 val index = File(directory, "index.html")
                 val training = File(directory, "entrenamiento.txt")
+                val stagedIndex = File(directory, "index.html.staged")
+                val stagedTraining = File(directory, "entrenamiento.txt.staged")
+                val backupIndex = File(directory, "index.html.backup")
+                val backupTraining = File(directory, "entrenamiento.txt.backup")
                 val beforeIndex = if (index.isFile) sha256Of(index) else ""
                 val beforeTraining = if (training.isFile) sha256Of(training) else ""
-                // Download both files before loading either, so the UI and its knowledge base stay in sync.
-                downloadWebAsset("index.html", index, 2_000_000L)
-                downloadWebAsset("entrenamiento.txt", training, 10_000_000L)
-                val changed = beforeIndex != sha256Of(index) || beforeTraining != sha256Of(training)
-                if (changed && !isFinishing) {
-                    runOnUiThread {
-                        if (!isFinishing && index.isFile && training.isFile) {
-                            loadNexusWebApp()
+                // Stage both files first. Never replace the active pair with a partial download.
+                downloadWebAsset("index.html", stagedIndex, 2_000_000L)
+                downloadWebAsset("entrenamiento.txt", stagedTraining, 10_000_000L)
+                val changed = beforeIndex != sha256Of(stagedIndex) || beforeTraining != sha256Of(stagedTraining)
+                if (changed) {
+                    backupIndex.delete()
+                    backupTraining.delete()
+                    if (index.exists() && !index.renameTo(backupIndex)) {
+                        throw IllegalStateException("No se pudo respaldar la interfaz anterior.")
+                    }
+                    if (training.exists() && !training.renameTo(backupTraining)) {
+                        if (backupIndex.exists()) backupIndex.renameTo(index)
+                        throw IllegalStateException("No se pudo respaldar la base anterior.")
+                    }
+                    val indexInstalled = stagedIndex.renameTo(index)
+                    val trainingInstalled = stagedTraining.renameTo(training)
+                    if (!indexInstalled || !trainingInstalled) {
+                        index.delete()
+                        training.delete()
+                        if (backupIndex.exists()) backupIndex.renameTo(index)
+                        if (backupTraining.exists()) backupTraining.renameTo(training)
+                        throw IllegalStateException("No se pudo activar el paquete web nuevo.")
+                    }
+                    backupIndex.delete()
+                    backupTraining.delete()
+                    if (!isFinishing) {
+                        runOnUiThread {
+                            if (!isFinishing) loadNexusWebApp()
                         }
                     }
+                } else {
+                    stagedIndex.delete()
+                    stagedTraining.delete()
                 }
             } catch (_: Exception) {
                 // Keep the last known-good cached version or bundled assets when offline.
