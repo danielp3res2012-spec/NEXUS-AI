@@ -1363,11 +1363,20 @@ class NexusScreenCaptureService : android.app.Service() {
                     stopCapture()
                 }
             }, handler)
+            projection!!.registerCallback(object : android.media.projection.MediaProjection.Callback() {
+                override fun onStop() { stopCapture() }
+            }, handler)
             virtualDisplay = projection!!.createVirtualDisplay(
                 "NEXUS-screen-capture", width, height, density,
                 android.hardware.display.DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
                 reader!!.surface, null, handler
             )
+            handler.postDelayed({
+                if (!stopped) {
+                    sendBroadcast(android.content.Intent(ACTION_CAPTURED).setPackage(packageName))
+                    stopCapture()
+                }
+            }, 6000L)
         } catch (_: Exception) {
             sendBroadcast(android.content.Intent(ACTION_CAPTURED).setPackage(packageName))
             stopCapture()
