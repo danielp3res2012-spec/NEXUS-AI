@@ -947,7 +947,7 @@ class NexusOverlayService : android.app.Service() {
 
     private fun addLine(message: String, isUser: Boolean = false) {
         val target = transcript ?: return
-        runOnUiThread {
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
             target.append(if (isUser) "\n\nTÚ: " else "\n\nNEXUS: ")
             target.append(message)
             (target.parent as? android.widget.ScrollView)?.post {
