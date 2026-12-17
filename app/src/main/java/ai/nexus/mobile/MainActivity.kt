@@ -770,6 +770,22 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun tapScreenPoint(x: Int, y: Int, screenWidth: Int, screenHeight: Int): String {
+            if (x < 0 || y < 0 || screenWidth <= 0 || screenHeight <= 0) return "Coordenadas no válidas."
+            return try {
+                runOnUiThread {
+                    val result = NexusAccessibilityService.tapScreenPoint(x, y, screenWidth, screenHeight)
+                    webView.evaluateJavascript(
+                        "window.nexusActionResult(" + JSONObject.quote(result) + ");", null
+                    )
+                }
+                "Enviando gesto táctil solicitado…"
+            } catch (_: Exception) {
+                "No se pudo enviar el gesto táctil."
+            }
+        }
+
+        @JavascriptInterface
         fun getShizukuStatus(): String {
             val result = JSONObject()
             return try {
