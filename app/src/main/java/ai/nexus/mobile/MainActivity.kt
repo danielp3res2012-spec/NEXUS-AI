@@ -572,59 +572,56 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun requestOnlineAI(modelName: String, token: String, message: String, requestId: String): String {
-            val allowedModels = setOf("gemini-3.5-flash-lite", "gemini-3.8-flash")
-            if (modelName !in allowedModels || token.isBlank() || token.length > 500 ||
-                message.isBlank() || message.length > 4000 || requestId.length > 80
-            ) return "Solicitud Gemini no válida. Comprueba el modelo y la clave API."
+        fun requestAnonymousCloudAI(modelName: String, message: String, requestId: String): String {
+            val allowedModels = setOf("auto", "auto:fast", "auto:smart")
+            if (modelName !in allowedModels || message.isBlank() || message.length > 4000 ||
+                requestId.isBlank() || requestId.length > 80
+            ) return "Solicitud de nube no válida. Comprueba el modelo y el mensaje."
             Thread {
                 var connection: HttpURLConnection? = null
                 try {
-                    val address = "https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent"
+                    val address = "https://api.llmfaucet.dev/v1/chat/completions"
                     connection = (URL(address).openConnection() as HttpURLConnection).apply {
                         requestMethod = "POST"
                         connectTimeout = 20000
                         readTimeout = 90000
                         doOutput = true
-                        setRequestProperty("x-goog-api-key", token)
                         setRequestProperty("User-Agent", "NEXUS-AI-Android")
                         setRequestProperty("Content-Type", "application/json; charset=utf-8")
                         setRequestProperty("Accept", "application/json")
                     }
                     val body = JSONObject()
-                        .put("contents", JSONArray().put(
-                            JSONObject().put("role", "user").put(
-                                "parts", JSONArray().put(JSONObject().put("text", message))
-                            )
+                        .put("model", modelName)
+                        .put("messages", JSONArray().put(
+                            JSONObject().put("role", "user").put("content", message)
                         ))
-                        .put("generationConfig", JSONObject()
-                            .put("temperature", 0.7)
-                            .put("maxOutputTokens", 1200))
+                        .put("temperature", 0.7)
+                        .put("max_tokens", 1200)
+                        .put("stream", false)
                         .toString()
                     connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
                     val code = connection.responseCode
                     val stream = if (code in 200..299) connection.inputStream else connection.errorStream
                     val raw = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
                     if (code !in 200..299) {
-                        val detail = try { JSONObject(raw).optJSONObject("error")?.optString("message") } catch (_: Exception) { null }
-                        throw IllegalStateException(detail?.take(240)?.takeIf { it.isNotBlank() } ?: "Gemini respondió HTTP $code.")
+                        val detail = try {
+                            JSONObject(raw).optJSONObject("error")?.optString("message")
+                                ?: JSONObject(raw).optString("message")
+                        } catch (_: Exception) { null }
+                        val fallback = when (code) {
+                            401, 403 -> "El servicio rechazó la solicitud anónima."
+                            429 -> "Se alcanzó el límite gratuito o hay demasiadas consultas. Inténtalo más tarde."
+                            502, 503, 504 -> "La nube está temporalmente saturada o no disponible."
+                            else -> "LLMFaucet respondió HTTP $code."
+                        }
+                        throw IllegalStateException(detail?.take(240)?.takeIf { it.isNotBlank() } ?: fallback)
                     }
                     val json = JSONObject(raw)
-                    val parts = json.optJSONArray("candidates")?.optJSONObject(0)
-                        ?.optJSONObject("content")?.optJSONArray("parts")
-                    val answer = buildString {
-                        if (parts != null) {
-                            for (i in 0 until parts.length()) {
-                                val part = parts.optJSONObject(i)
-                                val text = part?.optString("text").orEmpty()
-                                if (text.isNotBlank()) {
-                                    if (isNotEmpty()) append("\n")
-                                    append(text)
-                                }
-                            }
-                        }
+                    val choice = json.optJSONArray("choices")?.optJSONObject(0)
+                    val answer = choice?.optJSONObject("message")?.optString("content").orEmpty()
+                    if (answer.isBlank()) {
+                        throw IllegalStateException("La nube no devolvió texto. Prueba de nuevo o cambia al modo local.")
                     }
-                    if (answer.isBlank()) throw IllegalStateException("Gemini no devolvió texto. Puede que la respuesta se haya bloqueado por seguridad.")
                     runOnUiThread {
                         webView.evaluateJavascript(
                             "window.nexusOnlineReply(" + JSONObject.quote(requestId) + "," +
@@ -635,7 +632,7 @@ class MainActivity : Activity() {
                     runOnUiThread {
                         webView.evaluateJavascript(
                             "window.nexusOnlineReply(" + JSONObject.quote(requestId) + ",\"\"," +
-                                JSONObject.quote(e.message ?: "No se pudo conectar con Gemini.") + ");", null
+                                JSONObject.quote(e.message ?: "No se pudo conectar con la nube.") + ");", null
                         )
                     }
                 } finally {
