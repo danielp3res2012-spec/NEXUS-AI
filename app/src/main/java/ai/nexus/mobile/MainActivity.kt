@@ -917,61 +917,297 @@ class MainActivity : Activity() {
 }
 
 
-/** Draggable user-invoked bubble. Tapping it reopens NEXUS; it does not inject game actions. */
+/** Floating NEXUS mini-chat. It stays over the current app and only performs user-requested actions. */
 class NexusOverlayService : android.app.Service() {
     companion object { const val ACTION_SHOW = "ai.nexus.mobile.SHOW_OVERLAY" }
     private var wm: android.view.WindowManager? = null
+    private var root: android.widget.FrameLayout? = null
     private var bubble: android.widget.TextView? = null
+    private var panel: android.widget.LinearLayout? = null
+    private var transcript: android.widget.TextView? = null
+    private var input: android.widget.EditText? = null
+    private var windowParams: android.view.WindowManager.LayoutParams? = null
+    private var expanded = false
+    private val blue = android.graphics.Color.rgb(49, 95, 187)
+    private val white = android.graphics.Color.WHITE
+
     override fun onBind(intent: android.content.Intent?): android.os.IBinder? = null
     override fun onStartCommand(intent: android.content.Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_SHOW) showBubble()
+        if (intent?.action == ACTION_SHOW) showFloatingAssistant()
         return START_NOT_STICKY
     }
-    private fun showBubble() {
-        if (bubble != null) return
-        if (android.os.Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canDrawOverlays(this)) { stopSelf(); return }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+    private fun rounded(color: Int, radius: Int = 14): android.graphics.drawable.GradientDrawable =
+        android.graphics.drawable.GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(radius).toFloat()
+            setStroke(dp(1), android.graphics.Color.rgb(75, 103, 148))
+        }
+
+    private fun addLine(message: String, isUser: Boolean = false) {
+        val target = transcript ?: return
+        runOnUiThread {
+            target.append(if (isUser) "\n\nTÚ: " else "\n\nNEXUS: ")
+            target.append(message)
+            (target.parent as? android.widget.ScrollView)?.post {
+                (target.parent as? android.widget.ScrollView)?.fullScroll(android.view.View.FOCUS_DOWN)
+            }
+        }
+    }
+
+    private fun showFloatingAssistant() {
+        if (root != null) return
+        if (android.os.Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canDrawOverlays(this)) {
+            stopSelf(); return
+        }
         wm = getSystemService(WINDOW_SERVICE) as android.view.WindowManager
-        val view = android.widget.TextView(this).apply {
-            text = "N"; textSize = 19f; setTextColor(android.graphics.Color.WHITE)
+        val container = android.widget.FrameLayout(this)
+        root = container
+        val bubbleView = android.widget.TextView(this).apply {
+            text = "N"
+            textSize = 19f
+            setTextColor(white)
             gravity = android.view.Gravity.CENTER
             background = android.graphics.drawable.GradientDrawable().apply {
                 shape = android.graphics.drawable.GradientDrawable.OVAL
-                setColor(android.graphics.Color.rgb(49,95,187))
-                setStroke((2 * resources.displayMetrics.density).toInt(), android.graphics.Color.rgb(131,169,255))
+                setColor(blue)
+                setStroke(dp(2), android.graphics.Color.rgb(131, 169, 255))
             }
-            contentDescription = "Abrir NEXUS AI"
+            contentDescription = "Abrir panel flotante NEXUS"
+            elevation = dp(8).toFloat()
         }
-        val type = if (android.os.Build.VERSION.SDK_INT >= 26) android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-            else android.view.WindowManager.LayoutParams.TYPE_PHONE
-        val lp = android.view.WindowManager.LayoutParams(
-            (54 * resources.displayMetrics.density).toInt(), (54 * resources.displayMetrics.density).toInt(),
-            type, android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+        bubble = bubbleView
+        val card = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(dp(12), dp(10), dp(12), dp(12))
+            background = rounded(android.graphics.Color.rgb(16, 27, 45), 18)
+            elevation = dp(12).toFloat()
+            visibility = android.view.View.GONE
+        }
+        panel = card
+        val top = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+        }
+        val title = android.widget.TextView(this).apply {
+            text = "NEXUS AI · ASISTENTE"
+            textSize = 13f; setTextColor(white); setTypeface(null, android.graphics.Typeface.BOLD)
+        }
+        val minimize = android.widget.TextView(this).apply {
+            text = " — "
+            textSize = 22f; setTextColor(white); gravity = android.view.Gravity.CENTER
+            setPadding(dp(10), 0, dp(4), 0)
+            setOnClickListener { collapsePanel() }
+        }
+        val close = android.widget.TextView(this).apply {
+            text = " ✕ "
+            textSize = 18f; setTextColor(white); gravity = android.view.Gravity.CENTER
+            setPadding(dp(8), 0, 0, 0)
+            setOnClickListener { stopSelf() }
+        }
+        top.addView(title, android.widget.LinearLayout.LayoutParams(0, dp(36), 1f))
+        top.addView(minimize, android.widget.LinearLayout.LayoutParams(dp(40), dp(36)))
+        top.addView(close, android.widget.LinearLayout.LayoutParams(dp(36), dp(36)))
+        card.addView(top)
+
+        val scroll = android.widget.ScrollView(this).apply {
+            isFillViewport = true
+            background = rounded(android.graphics.Color.rgb(10, 18, 31), 12)
+        }
+        val log = android.widget.TextView(this).apply {
+            text = "NEXUS: Estoy encima de tu aplicación. Escribe una pregunta o pulsa «Analizar pantalla»."
+            textSize = 13f; setTextColor(android.graphics.Color.rgb(222, 233, 250))
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+        }
+        transcript = log
+        scroll.addView(log)
+        card.addView(scroll, android.widget.LinearLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(190)
+        ).apply { topMargin = dp(7) })
+
+        val field = android.widget.EditText(this).apply {
+            hint = "Pregunta a NEXUS…"
+            setHintTextColor(android.graphics.Color.LTGRAY)
+            setTextColor(white)
+            textSize = 14f
+            maxLines = 3
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            background = rounded(android.graphics.Color.rgb(29, 43, 65), 12)
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEND
+        }
+        input = field
+        card.addView(field, android.widget.LinearLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(52)
+        ).apply { topMargin = dp(8) })
+
+        val actions = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER
+        }
+        fun actionButton(label: String, onClick: () -> Unit): android.widget.TextView =
+            android.widget.TextView(this).apply {
+                text = label; textSize = 12f; setTextColor(white)
+                gravity = android.view.Gravity.CENTER
+                setPadding(dp(7), dp(10), dp(7), dp(10))
+                background = rounded(android.graphics.Color.rgb(35, 59, 94), 10)
+                setOnClickListener { onClick() }
+            }
+        val send = actionButton("Enviar") { sendQuestion() }
+        val analyze = actionButton("Analizar pantalla") { analyzeVisibleScreen() }
+        val open = actionButton("App completa") { openMainApp() }
+        actions.addView(send, android.widget.LinearLayout.LayoutParams(0, dp(42), 1f).apply { rightMargin = dp(5) })
+        actions.addView(analyze, android.widget.LinearLayout.LayoutParams(0, dp(42), 1.25f).apply { rightMargin = dp(5) })
+        actions.addView(open, android.widget.LinearLayout.LayoutParams(0, dp(42), 1f))
+        card.addView(actions, android.widget.LinearLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(44)
+        ).apply { topMargin = dp(8) })
+
+        container.addView(card, android.widget.FrameLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+            android.view.Gravity.TOP
+        ).apply { leftMargin = dp(10); rightMargin = dp(10); topMargin = dp(34) })
+        container.addView(bubbleView, android.widget.FrameLayout.LayoutParams(dp(54), dp(54),
+            android.view.Gravity.TOP or android.view.Gravity.END).apply { rightMargin = dp(12); topMargin = dp(180) })
+
+        val type = if (android.os.Build.VERSION.SDK_INT >= 26)
+            android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        else android.view.WindowManager.LayoutParams.TYPE_PHONE
+        val params = android.view.WindowManager.LayoutParams(
+            android.view.WindowManager.LayoutParams.MATCH_PARENT,
+            android.view.WindowManager.LayoutParams.MATCH_PARENT,
+            type,
+            android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             android.graphics.PixelFormat.TRANSLUCENT
-        ).apply { gravity = android.view.Gravity.TOP or android.view.Gravity.END; x = 12; y = 180 }
-        var rawX = 0f; var rawY = 0f; var originX = 0; var originY = 0
-        view.setOnTouchListener { v, e ->
-            when (e.action) {
-                android.view.MotionEvent.ACTION_DOWN -> { rawX=e.rawX; rawY=e.rawY; originX=lp.x; originY=lp.y; true }
+        ).apply { gravity = android.view.Gravity.TOP or android.view.Gravity.START }
+        windowParams = params
+
+        var downX = 0f; var downY = 0f; var moved = false
+        bubbleView.setOnTouchListener { view, event ->
+            when (event.action) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    downX = event.rawX; downY = event.rawY; moved = false; true
+                }
                 android.view.MotionEvent.ACTION_MOVE -> {
-                    lp.x=(originX+rawX-e.rawX).toInt(); lp.y=(originY+e.rawY-rawY).toInt()
-                    try { wm?.updateViewLayout(v,lp) } catch (_:Exception) {}
+                    val dx = event.rawX - downX; val dy = event.rawY - downY
+                    if (kotlin.math.abs(dx) > dp(5) || kotlin.math.abs(dy) > dp(5)) moved = true
+                    if (moved) {
+                        val lp = view.layoutParams as android.widget.FrameLayout.LayoutParams
+                        lp.rightMargin = (lp.rightMargin - dx.toInt()).coerceAtLeast(dp(2))
+                        lp.topMargin = (lp.topMargin + dy.toInt()).coerceAtLeast(dp(40))
+                        view.layoutParams = lp
+                        downX = event.rawX; downY = event.rawY
+                    }
                     true
                 }
                 android.view.MotionEvent.ACTION_UP -> {
-                    if (kotlin.math.abs(e.rawX-rawX)<12 && kotlin.math.abs(e.rawY-rawY)<12) {
-                        packageManager.getLaunchIntentForPackage(packageName)?.let {
-                            it.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                            startActivity(it)
-                        }
-                    }; true
+                    if (!moved) expandPanel()
+                    true
                 }
                 else -> true
             }
         }
-        try { wm?.addView(view,lp); bubble=view } catch (_:Exception) { stopSelf() }
+        try { wm?.addView(container, params) } catch (_: Exception) { root = null; stopSelf() }
     }
+
+    private fun expandPanel() {
+        if (root == null || expanded) return
+        expanded = true
+        panel?.visibility = android.view.View.VISIBLE
+        val params = windowParams ?: return
+        params.flags = android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+        try { wm?.updateViewLayout(root, params) } catch (_: Exception) {}
+    }
+
+    private fun collapsePanel() {
+        expanded = false
+        panel?.visibility = android.view.View.GONE
+        val params = windowParams ?: return
+        params.flags = android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+        try { wm?.updateViewLayout(root, params) } catch (_: Exception) {}
+        val imm = getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+        input?.let { imm.hideSoftInputFromWindow(it.windowToken, 0) }
+    }
+
+    private fun sendQuestion() {
+        val question = input?.text?.toString()?.trim().orEmpty()
+        if (question.isBlank()) { addLine("Escribe primero tu pregunta."); return }
+        input?.setText("")
+        addLine(question, true)
+        askCloud(question)
+    }
+
+    private fun analyzeVisibleScreen() {
+        val visible = try { NexusAccessibilityService.readVisibleText() } catch (_: Exception) { "" }
+        if (visible.isBlank() || visible.contains("no está conectado", true)) {
+            addLine("No pude leer texto accesible de esta pantalla. Activa el servicio de accesibilidad de NEXUS en Android. Algunos juegos no exponen sus elementos a accesibilidad.")
+            return
+        }
+        addLine("Analizar el texto visible:\n" + visible.take(1800), true)
+        askCloud("Analiza el estado actual de la aplicación o juego usando únicamente este texto visible. Explica qué parece estar ocurriendo y qué opciones prudentes tiene el usuario. No afirmes ver gráficos ni datos que no aparecen aquí.\n\nTEXTO DE PANTALLA:\n" + visible.take(1800))
+    }
+
+    private fun askCloud(prompt: String) {
+        addLine("Estoy trabajando…")
+        Thread {
+            var connection: java.net.HttpURLConnection? = null
+            try {
+                connection = (java.net.URL("https://api.llmfaucet.dev/v1/chat/completions")
+                    .openConnection() as java.net.HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    connectTimeout = 18000
+                    readTimeout = 70000
+                    doOutput = true
+                    setRequestProperty("User-Agent", "NEXUS-AI-Android")
+                    setRequestProperty("Authorization", "Bearer free")
+                    setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                    setRequestProperty("Accept", "application/json")
+                }
+                val body = org.json.JSONObject()
+                    .put("model", "auto:smart")
+                    .put("messages", org.json.JSONArray().put(
+                        org.json.JSONObject().put("role", "user").put("content", prompt.take(4000))
+                    ))
+                    .put("temperature", 0.6)
+                    .put("max_tokens", 900)
+                    .put("stream", false)
+                    .toString()
+                connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                val code = connection.responseCode
+                val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+                val raw = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+                if (code !in 200..299) {
+                    val detail = try { org.json.JSONObject(raw).optJSONObject("error")?.optString("message") } catch (_: Exception) { null }
+                    throw IllegalStateException(detail?.takeIf { it.isNotBlank() } ?: when (code) {
+                        429 -> "Se alcanzó el límite gratuito. Inténtalo más tarde."
+                        401, 403 -> "El servicio gratuito rechazó la solicitud."
+                        else -> "La nube respondió HTTP $code."
+                    })
+                }
+                val answer = org.json.JSONObject(raw).optJSONArray("choices")
+                    ?.optJSONObject(0)?.optJSONObject("message")?.optString("content").orEmpty()
+                if (answer.isBlank()) throw IllegalStateException("La IA no devolvió una respuesta.")
+                addLine(answer.take(5000))
+            } catch (e: Exception) {
+                addLine("No pude responder: " + (e.message ?: "error de conexión") +
+                    "\nComprueba Internet o usa la aplicación completa para consultar el modo local.")
+            } finally { connection?.disconnect() }
+        }.start()
+    }
+
+    private fun openMainApp() {
+        try {
+            val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return
+            launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            startActivity(launch)
+        } catch (_: Exception) { addLine("No se pudo abrir NEXUS completo.") }
+    }
+
     override fun onDestroy() {
-        try { bubble?.let { wm?.removeView(it) } } catch (_:Exception) {}
-        bubble=null; wm=null; super.onDestroy()
+        try { root?.let { wm?.removeView(it) } } catch (_: Exception) {}
+        root = null; bubble = null; panel = null; transcript = null; input = null; wm = null
+        super.onDestroy()
     }
 }
