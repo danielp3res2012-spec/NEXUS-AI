@@ -1,0 +1,40 @@
+      "answer": "Es una técnica que reduce la precisión numérica de un modelo para disminuir su tamaño y, en algunos casos, mejorar su velocidad."
+    },
+    {
+      "category": "android",
+      "question": "¿Qué es Android?",
+      "answer": "Android es un sistema operativo utilizado principalmente en teléfonos y tabletas."
+    },
+    {
+      "category": "android",
+      "question": "¿Qué es un APK?",
+      "answer": "Un APK es un paquete utilizado para distribuir e instalar aplicaciones Android."
+    },
+    {
+      "category": "android",
+      "question": "¿Qué es un servicio de accesibilidad?",
+      "answer": "Es un servicio de Android que, con autorización del usuario, puede recibir información accesible de la interfaz y realizar acciones compatibles."
+    },
+    {
+      "category": "android",
+      "question": "¿Qué es MediaProjection?",
+      "answer": "Es una API de Android que permite capturar la pantalla o contenido visual después de que el usuario concede permiso explícito."
+    },
+    {
+      "category": "programacion",
+      "question": "¿Qué es Python?",
+      "answer": "Python es un lenguaje de programación utilizado para desarrollar aplicaciones, automatizar tareas y trabajar con datos e inteligencia artificial."
+    },
+    {
+      "category": "programacion",
+      "question": "¿Qué es HTML?",
+      "answer": "HTML es un lenguaje de marcado que define la estructura y el contenido de páginas web."
+    },
+    {
+      "category": "programacion",
+      "question": "¿Qué es CSS?",
+      "answer": "CSS describe la presentación visual de páginas web, como colores, tamaños y distribución."
+    },
+    {
+      "category": "programacion",
+      "question": "¿Qué es JavaScript?",
