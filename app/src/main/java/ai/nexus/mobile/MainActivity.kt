@@ -989,12 +989,19 @@ class MainActivity : Activity() {
 /** Floating NEXUS mini-chat. It stays over the current app and only performs user-requested actions. */
 class NexusOverlayService : android.app.Service() {
     private var captureReceiverRegistered = false
+    @Volatile private var lastVisualFrameAt = 0L
+    @Volatile private var visualAnalysisEnabled = true
+    @Volatile private var assistModeEnabled = false
     private val captureReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: android.content.Context?, intent: android.content.Intent?) {
             if (intent?.action == ACTION_VISUAL_REPLY) {
                 addLine(intent.getStringExtra("visual_reply") ?: "NEXUS no recibió la respuesta del modelo local.")
                 return
             }
+            if (!visualAnalysisEnabled) return
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (now - lastVisualFrameAt < 2500L) return
+            lastVisualFrameAt = now
             val bytes = if (android.os.Build.VERSION.SDK_INT >= 33) intent?.getByteArrayExtra("jpeg") else @Suppress("DEPRECATION") intent?.getByteArrayExtra("jpeg")
             if (bytes == null || bytes.isEmpty()) {
                 addLine("No se pudo obtener la imagen de la pantalla.")
@@ -1196,10 +1203,22 @@ class NexusOverlayService : android.app.Service() {
                 setOnClickListener { onClick() }
             }
         val send = actionButton("Enviar") { sendQuestion() }
-        val analyze = actionButton("Captura visual") { requestVisualCapture() }
+        val analyze = actionButton("▶ Asistir") {
+            assistModeEnabled = true
+            visualAnalysisEnabled = true
+            addLine("Asistencia visual activada. NEXUS observará la pantalla periódicamente y explicará lo que reconoce. Las acciones táctiles automáticas no se ejecutan sin una orden y confirmación.")
+            requestVisualCapture()
+        }
+        val stopCapture = actionButton("Detener") {
+            assistModeEnabled = false
+            visualAnalysisEnabled = false
+            try { startService(android.content.Intent(this, NexusScreenCaptureService::class.java).setAction(NexusScreenCaptureService.ACTION_STOP)) } catch (_: Exception) {}
+            addLine("Compartir pantalla y análisis detenidos.")
+        }
         val open = actionButton("App completa") { openMainApp() }
-        actions.addView(send, android.widget.LinearLayout.LayoutParams(0, dp(42), 1f).apply { rightMargin = dp(5) })
-        actions.addView(analyze, android.widget.LinearLayout.LayoutParams(0, dp(42), 1.25f).apply { rightMargin = dp(5) })
+        actions.addView(send, android.widget.LinearLayout.LayoutParams(0, dp(42), 1f).apply { rightMargin = dp(4) })
+        actions.addView(analyze, android.widget.LinearLayout.LayoutParams(0, dp(42), 1.15f).apply { rightMargin = dp(4) })
+        actions.addView(stopCapture, android.widget.LinearLayout.LayoutParams(0, dp(42), 1f).apply { rightMargin = dp(4) })
         actions.addView(open, android.widget.LinearLayout.LayoutParams(0, dp(42), 1f))
         card.addView(actions, android.widget.LinearLayout.LayoutParams(
             android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(44)
@@ -1290,7 +1309,8 @@ class NexusOverlayService : android.app.Service() {
     }
 
     private fun requestVisualCapture() {
-        addLine("Solicitando permiso de captura de Android. La imagen solo se toma si aceptas.")
+        visualAnalysisEnabled = true
+        addLine("Solicitando permiso de captura de Android. La captura seguirá activa hasta que pulses Detener o Android la revoque.")
         try {
             val launch = android.content.Intent(this, MainActivity::class.java).apply {
                 action = MainActivity.ACTION_CAPTURE_SCREEN
@@ -1383,6 +1403,7 @@ class NexusOverlayService : android.app.Service() {
 class NexusScreenCaptureService : android.app.Service() {
     companion object {
         const val ACTION_CAPTURED = "ai.nexus.mobile.SCREEN_CAPTURED"
+        const val ACTION_STOP = "ai.nexus.mobile.STOP_SCREEN_CAPTURE"
         private const val NOTIFICATION_ID = 7312
         private const val CHANNEL_ID = "nexus_screen_capture"
     }
@@ -1392,10 +1413,16 @@ class NexusScreenCaptureService : android.app.Service() {
     private var reader: android.media.ImageReader? = null
     private var worker: android.os.HandlerThread? = null
     private var stopped = false
+    private var lastBroadcastAt = 0L
 
     override fun onBind(intent: android.content.Intent?): android.os.IBinder? = null
 
     override fun onStartCommand(intent: android.content.Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            stopCapture()
+            return START_NOT_STICKY
+        }
+        if (projection != null) return START_STICKY
         val resultCode = intent?.getIntExtra("result_code", android.app.Activity.RESULT_CANCELED)
             ?: android.app.Activity.RESULT_CANCELED
         val data = intent?.getParcelableExtra<android.content.Intent>("capture_data")
@@ -1444,14 +1471,17 @@ class NexusScreenCaptureService : android.app.Service() {
                     }
                     if (output !== full) output.recycle()
                     full.recycle()
-                    val result = android.content.Intent(ACTION_CAPTURED).setPackage(packageName)
-                        .putExtra("jpeg", bytes)
-                    sendBroadcast(result)
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    if (now - lastBroadcastAt >= 2500L && !stopped) {
+                        lastBroadcastAt = now
+                        val result = android.content.Intent(ACTION_CAPTURED).setPackage(packageName)
+                            .putExtra("jpeg", bytes)
+                        sendBroadcast(result)
+                    }
                 } catch (_: Exception) {
-                    sendBroadcast(android.content.Intent(ACTION_CAPTURED).setPackage(packageName))
+                    // Keep the projection alive; the next frame may still be usable.
                 } finally {
                     image.close()
-                    stopCapture()
                 }
             }, handler)
             projection!!.registerCallback(object : android.media.projection.MediaProjection.Callback() {
@@ -1462,12 +1492,6 @@ class NexusScreenCaptureService : android.app.Service() {
                 android.hardware.display.DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
                 reader!!.surface, null, handler
             )
-            handler.postDelayed({
-                if (!stopped) {
-                    sendBroadcast(android.content.Intent(ACTION_CAPTURED).setPackage(packageName))
-                    stopCapture()
-                }
-            }, 6000L)
         } catch (_: Exception) {
             sendBroadcast(android.content.Intent(ACTION_CAPTURED).setPackage(packageName))
             stopCapture()
@@ -1487,9 +1511,16 @@ class NexusScreenCaptureService : android.app.Service() {
     private fun buildNotification(): android.app.Notification {
         val builder = if (android.os.Build.VERSION.SDK_INT >= 26)
             android.app.Notification.Builder(this, CHANNEL_ID) else android.app.Notification.Builder(this)
-        return builder.setContentTitle("NEXUS AI")
-            .setContentText("Captura de pantalla autorizada por el usuario")
+        val stopIntent = android.content.Intent(this, NexusScreenCaptureService::class.java).setAction(ACTION_STOP)
+        val stopPending = android.app.PendingIntent.getService(
+            this, 7313, stopIntent,
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or
+                (if (android.os.Build.VERSION.SDK_INT >= 23) android.app.PendingIntent.FLAG_IMMUTABLE else 0)
+        )
+        return builder.setContentTitle("NEXUS AI · pantalla compartida")
+            .setContentText("Captura activa. Pulsa Detener para finalizar.")
             .setSmallIcon(android.R.drawable.ic_menu_view)
+            .addAction(android.R.drawable.ic_media_pause, "Detener", stopPending)
             .setOngoing(true)
             .build()
     }
