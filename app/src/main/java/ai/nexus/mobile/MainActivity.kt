@@ -1433,7 +1433,7 @@ class NexusOverlayService : android.app.Service() {
     }
 }
 
-/** Captures one frame only after the Android system consent dialog has been accepted. */
+/** Keeps a user-authorized MediaProjection session active and samples frames until explicitly stopped. */
 class NexusScreenCaptureService : android.app.Service() {
     companion object {
         const val ACTION_CAPTURED = "ai.nexus.mobile.SCREEN_CAPTURED"
