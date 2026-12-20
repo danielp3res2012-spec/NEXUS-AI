@@ -995,7 +995,11 @@ class NexusOverlayService : android.app.Service() {
     private val captureReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: android.content.Context?, intent: android.content.Intent?) {
             if (intent?.action == ACTION_VISUAL_REPLY) {
-                addLine(intent.getStringExtra("visual_reply") ?: "NEXUS no recibió la respuesta del modelo local.")
+                val reply = intent.getStringExtra("visual_reply").orEmpty()
+                if (reply.startsWith("ANALYSIS_CLOUD_FALLBACK:")) {
+                    val report = reply.removePrefix("ANALYSIS_CLOUD_FALLBACK:")
+                    askCloud("Analiza estos resultados OCR y etiquetas de pantalla. Separa hechos de inferencias, responde en español y no inventes controles ni posiciones.\\n\\n" + report)
+                } else addLine(reply.ifBlank { "NEXUS no recibió la respuesta del modelo local." })
                 return
             }
             if (!visualAnalysisEnabled) return
@@ -1234,38 +1238,37 @@ class NexusOverlayService : android.app.Service() {
         val type = if (android.os.Build.VERSION.SDK_INT >= 26)
             android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         else android.view.WindowManager.LayoutParams.TYPE_PHONE
+        val display = resources.displayMetrics
         val params = android.view.WindowManager.LayoutParams(
-            dp(54),
-            dp(54),
-            type,
+            dp(54), dp(54), type,
             android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             android.graphics.PixelFormat.TRANSLUCENT
-        ).apply { gravity = android.view.Gravity.BOTTOM or android.view.Gravity.END }
+        ).apply {
+            gravity = android.view.Gravity.TOP or android.view.Gravity.LEFT
+            x = (display.widthPixels - dp(70)).coerceAtLeast(0)
+            y = (display.heightPixels - dp(170)).coerceAtLeast(dp(40))
+        }
         windowParams = params
 
         var downX = 0f; var downY = 0f; var moved = false
-        bubbleView.setOnTouchListener { view, event ->
+        bubbleView.setOnTouchListener { _, event ->
             when (event.action) {
-                android.view.MotionEvent.ACTION_DOWN -> {
-                    downX = event.rawX; downY = event.rawY; moved = false; true
-                }
+                android.view.MotionEvent.ACTION_DOWN -> { downX = event.rawX; downY = event.rawY; moved = false; true }
                 android.view.MotionEvent.ACTION_MOVE -> {
                     val dx = event.rawX - downX; val dy = event.rawY - downY
                     if (kotlin.math.abs(dx) > dp(5) || kotlin.math.abs(dy) > dp(5)) moved = true
                     if (moved) {
-                        val lp = view.layoutParams as android.widget.FrameLayout.LayoutParams
-                        lp.rightMargin = (lp.rightMargin - dx.toInt()).coerceAtLeast(dp(2))
-                        lp.topMargin = (lp.topMargin + dy.toInt()).coerceAtLeast(dp(40))
-                        view.layoutParams = lp
+                        val lp = windowParams ?: return@setOnTouchListener true
+                        val bounds = resources.displayMetrics
+                        lp.x = (lp.x + dx.toInt()).coerceIn(0, (bounds.widthPixels - dp(54)).coerceAtLeast(0))
+                        lp.y = (lp.y + dy.toInt()).coerceIn(dp(24), (bounds.heightPixels - dp(54)).coerceAtLeast(dp(24)))
+                        try { wm?.updateViewLayout(root, lp) } catch (_: Exception) {}
                         downX = event.rawX; downY = event.rawY
                     }
                     true
                 }
-                android.view.MotionEvent.ACTION_UP -> {
-                    if (!moved) expandPanel()
-                    true
-                }
+                android.view.MotionEvent.ACTION_UP -> { if (!moved) expandPanel(); true }
                 else -> true
             }
         }
@@ -1280,7 +1283,9 @@ class NexusOverlayService : android.app.Service() {
         val params = windowParams ?: return
         params.width = (resources.displayMetrics.widthPixels - dp(20)).coerceAtLeast(dp(260))
         params.height = android.view.WindowManager.LayoutParams.WRAP_CONTENT
-        params.gravity = android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL
+        params.gravity = android.view.Gravity.TOP or android.view.Gravity.LEFT
+        params.x = dp(10)
+        params.y = dp(32)
         params.flags = android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
         try { wm?.updateViewLayout(root, params) } catch (_: Exception) {}
     }
@@ -1292,7 +1297,9 @@ class NexusOverlayService : android.app.Service() {
         val params = windowParams ?: return
         params.width = dp(54)
         params.height = dp(54)
-        params.gravity = android.view.Gravity.BOTTOM or android.view.Gravity.END
+        params.x = params.x.coerceIn(0, (resources.displayMetrics.widthPixels - dp(54)).coerceAtLeast(0))
+        params.y = params.y.coerceIn(dp(24), (resources.displayMetrics.heightPixels - dp(54)).coerceAtLeast(dp(24)))
+        params.gravity = android.view.Gravity.TOP or android.view.Gravity.LEFT
         params.flags = android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
         try { wm?.updateViewLayout(root, params) } catch (_: Exception) {}
@@ -1305,7 +1312,23 @@ class NexusOverlayService : android.app.Service() {
         if (question.isBlank()) { addLine("Escribe primero tu pregunta."); return }
         input?.setText("")
         addLine(question, true)
-        askCloud(question)
+        when {
+            question.startsWith("/pulsar ", ignoreCase = true) -> {
+                val target = question.substringAfter(' ').trim()
+                if (target.isBlank() || target.length > 120) {
+                    addLine("Uso: /pulsar texto visible del botón. Solo se pulsan controles que Android exponga mediante accesibilidad.")
+                    return
+                }
+                addLine("Buscando el control «$target»…")
+                Thread { addLine(NexusAccessibilityService.clickVisibleText(target)) }.start()
+            }
+            question.equals("/leer", ignoreCase = true) || question.equals("leer pantalla", ignoreCase = true) -> {
+                val visible = NexusAccessibilityService.readVisibleText()
+                addLine("Texto accesible de pantalla:\\n" + visible.take(2400))
+                askCloud("Analiza este contenido visible, responde en español y no inventes datos.\\n\\n" + visible.take(2400))
+            }
+            else -> askCloud(question)
+        }
     }
 
     private fun requestVisualCapture() {
