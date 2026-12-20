@@ -109,13 +109,6 @@ class MainActivity : Activity() {
                 )
             }
         }
-        val visualFilter = IntentFilter(NexusOverlayService.ACTION_VISUAL_REPORT)
-        if (Build.VERSION.SDK_INT >= 33) {
-            registerReceiver(visualReportReceiver, visualFilter, Context.RECEIVER_NOT_EXPORTED)
-        } else {
-            @Suppress("DEPRECATION")
-            registerReceiver(visualReportReceiver, visualFilter)
-        }
         textToSpeech = TextToSpeech(this) { status ->
             speechReady = status == TextToSpeech.SUCCESS
             if (speechReady) textToSpeech?.language = Locale("es", "ES")
@@ -962,7 +955,6 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         Shizuku.removeRequestPermissionResultListener(shizukuPermissionListener)
-        try { unregisterReceiver(visualReportReceiver) } catch (_: Exception) {}
         if (downloadReceiverRegistered) {
             unregisterReceiver(updateDownloadReceiver)
             downloadReceiverRegistered = false
@@ -990,16 +982,25 @@ class MainActivity : Activity() {
 class NexusOverlayService : android.app.Service() {
     private var captureReceiverRegistered = false
     @Volatile private var lastVisualFrameAt = 0L
+    @Volatile private var lastCloudAnalysisAt = 0L
+    @Volatile private var lastCloudAnalysisText = ""
     @Volatile private var visualAnalysisEnabled = true
     @Volatile private var assistModeEnabled = false
     private val captureReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: android.content.Context?, intent: android.content.Intent?) {
             if (intent?.action == ACTION_VISUAL_REPLY) {
-                val reply = intent.getStringExtra("visual_reply").orEmpty()
-                if (reply.startsWith("ANALYSIS_CLOUD_FALLBACK:")) {
-                    val report = reply.removePrefix("ANALYSIS_CLOUD_FALLBACK:")
-                    askCloud("Analiza estos resultados OCR y etiquetas de pantalla. Separa hechos de inferencias, responde en español y no inventes controles ni posiciones.\\n\\n" + report)
-                } else addLine(reply.ifBlank { "NEXUS no recibió la respuesta del modelo local." })
+                addLine(intent.getStringExtra("visual_reply") ?: "NEXUS no recibió respuesta.")
+                return
+            }
+            if (intent?.action == ACTION_VISUAL_REPORT) {
+                val report = intent.getStringExtra("visual_report").orEmpty()
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (report.isNotBlank() && report != lastCloudAnalysisText && now - lastCloudAnalysisAt >= 10000L) {
+                    lastCloudAnalysisText = report
+                    lastCloudAnalysisAt = now
+                    askCloud("Analiza esta pantalla con estos resultados de OCR y etiquetas visuales. " +
+                        "Distingue hechos de inferencias, responde en español, indica incertidumbre y no inventes botones ni posiciones.\\n\\n" + report)
+                }
                 return
             }
             if (!visualAnalysisEnabled) return
@@ -1078,6 +1079,7 @@ class NexusOverlayService : android.app.Service() {
         val filter = android.content.IntentFilter().apply {
             addAction(NexusScreenCaptureService.ACTION_CAPTURED)
             addAction(ACTION_VISUAL_REPLY)
+            addAction(ACTION_VISUAL_REPORT)
         }
         if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(captureReceiver, filter, android.content.Context.RECEIVER_NOT_EXPORTED)
         else @Suppress("DEPRECATION") registerReceiver(captureReceiver, filter)
@@ -1321,6 +1323,15 @@ class NexusOverlayService : android.app.Service() {
                 }
                 addLine("Buscando el control «$target»…")
                 Thread { addLine(NexusAccessibilityService.clickVisibleText(target)) }.start()
+            }
+            question.startsWith("/tocar ", ignoreCase = true) -> {
+                val point = question.substringAfter(' ').split(",").map { it.trim().toIntOrNull() }
+                if (point.size != 2 || point.any { it == null }) {
+                    addLine("Uso: /tocar x,y. Envía un único toque en las coordenadas indicadas.")
+                    return
+                }
+                val metrics = resources.displayMetrics
+                addLine(NexusAccessibilityService.tapScreenPoint(point[0]!!, point[1]!!, metrics.widthPixels, metrics.heightPixels))
             }
             question.equals("/leer", ignoreCase = true) || question.equals("leer pantalla", ignoreCase = true) -> {
                 val visible = NexusAccessibilityService.readVisibleText()
